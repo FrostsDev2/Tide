@@ -1695,14 +1695,28 @@ function sidebarTab(key, title, onClick) {
     return tab;
 }
 
+// A version tab says which versions we have available here ("Available") and which are still coming soon.
+function markTabAvailability(tab, available, title) {
+    tab.classList.toggle('isAvailable', available);
+    tab.classList.toggle('isSoon', !available);
+    const badge = document.createElement('span');
+    badge.className = 'sidebarBadge' + (available ? ' on' : '');
+    badge.textContent = available ? 'Available' : 'Soon';
+    tab.append(badge);
+    if (title) tab.title = title + (available ? ' — available to play' : ' — coming soon');
+    return tab;
+}
 function renderSidebar() {
     const box = document.getElementById('majorVersions');
     const items = usableSections();
     box.replaceChildren(...(items
-        ? items.map((item) => sidebarTab(sectionKey(item), item.label,
-            () => (item.kind === 'folder' ? openFolder(item) : switchLauncher(sectionKey(item)))))
-        : Object.keys(launcherGames).sort(compareVersions).map((line) =>
-            sidebarTab(line, launcherGames[line].title, () => switchLauncher(line)))));
+        ? items.map((item) => markTabAvailability(
+            sidebarTab(sectionKey(item), item.label,
+                () => (item.kind === 'folder' ? openFolder(item) : switchLauncher(sectionKey(item)))),
+            itemGames(item).some((game) => Boolean(gameLink(game))), item.label))
+        : Object.keys(launcherGames).sort(compareVersions).map((line) => markTabAvailability(
+            sidebarTab(line, launcherGames[line].title, () => switchLauncher(line)),
+            launcherGames[line].games.some((game) => Boolean(gameLink(game))), launcherGames[line].title))));
     const minor = document.querySelector('.sidebarVersions [data-page="minor"]');
     minor.hidden = Boolean(items);
     minor.querySelector('img').src = lineIcon('minor');

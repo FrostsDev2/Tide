@@ -169,6 +169,28 @@ img {
     height: 2.25rem;
     object-fit: contain;
 }
+/* Marks on a version tab: which versions have a client we host and which are coming soon */
+.sidebarOption .sidebarBadge {
+    flex: none;
+    margin-left: auto;
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border);
+    color: var(--text-secondary);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1.3;
+}
+.sidebarOption .sidebarBadge.on {
+    color: #9dff8a;
+    border-color: rgba(130, 255, 110, 0.45);
+    background: rgba(80, 200, 60, 0.14);
+}
+.sidebarOption.isSoon:not(.selected) {
+    opacity: 0.78;
+}
 .sidebarOption.selected {
     font-weight: 700;
     background-color: var(--ui-hover);
