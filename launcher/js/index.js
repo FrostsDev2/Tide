@@ -489,7 +489,24 @@ const FAST_CLIENTS = [
     'clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html',
     'clients/eaglercraft-26.2/wasm/20261201-2d435160a7/index.html',
     'clients/26.3-jm/wasm/20261221-jm/index.html',
-    'clients/eymen-1.20.6/wasm/20261121-c3baf738fb/index.html'
+    'clients/eymen-1.20.6/wasm/20261121-c3baf738fb/index.html',
+    'clients/eaglercraft-1.0/wasm/20261222-11e3f1c776/index.html',
+    'clients/eaglercraft-1.2.3/wasm/20261222-0f4c6abe78/index.html',
+    'clients/eaglerports-1.2.5/wasm/20261222-9ee87b9b51/index.html',
+    'clients/eaglercraft-1.3.2/wasm/20261222-89efbca34e/index.html',
+    'clients/eaglercraft-1.4.7/wasm/20261222-ea7c9254bb/index.html',
+    'clients/eagler-versions-1.7.10/wasm/20261222-345a925083/index.html',
+    'clients/eaglercraftx-1.8/wasm/20261222-aaf80ea3fe/index.html',
+    'clients/eaglercraft-1.9.4/wasm/20261222-80b8b674a9/index.html',
+    'clients/eaglercraft-1.12/wasm/20261222-6c4bd6610c/index.html',
+    'clients/eaglercraft-1.13.2/wasm/20261222-86483a4697/index.html',
+    'clients/eymen-1.14.4/wasm/20261222-ce8f16c3ce/index.html',
+    'clients/eaglercraft-1.15.2/wasm/20261222-2dcf323279/index.html',
+    'clients/eaglercraft-1.16.5/wasm/20261222-bbb5e36122/index.html',
+    'clients/eaglercraft-1.19.4/wasm/20261222-3500bea07f/index.html',
+    'clients/eaglercraft-26.1.2/wasm/20261222-845f1e5e7e/index.html',
+    'clients/chromium-client/wasm/20261222-f7e096cca5/index.html',
+    'clients/dylan-client/wasm/20261222-386b298587/index.html'
 ];
 function fastClientLink(link) {
     if (!link || !/^https?:$/.test(location.protocol)) return link;      // file://: the local file is already fast
