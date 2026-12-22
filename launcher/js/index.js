@@ -2115,8 +2115,15 @@ function retryWhenBusy(error, tries, again) {
 
 async function loadClients(tries = 0) {
     try {
-        const response = await playFetch(XL_CONFIG.CLIENTS_INDEX);
-        const data = await response.json();
+        let data;
+        try {
+            const response = await playFetch(XL_CONFIG.CLIENTS_INDEX);
+            data = await response.json();
+        } catch (error) {
+            // No fetch (a file:// page, or a host with no clients.json): use the list built into config.js
+            if (!window.XL_CLIENTS_FALLBACK) throw error;
+            data = window.XL_CLIENTS_FALLBACK;
+        }
         if (data.wasm && typeof data.wasm === 'object') wasmPolicy = data.wasm;
         const clients = (data.clients || []).filter((client) => client && client.variants);
         const off = applyCatalog(data);
