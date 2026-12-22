@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loading Eaglercraft 26.3…</title>
+<title>Loading game…</title>
 <style>
 html, body { margin: 0; height: 100%; background: #0b0f14; color: #e6eaf0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; box-sizing: border-box; }
@@ -13,28 +13,40 @@ body { display: flex; flex-direction: column; align-items: center; justify-conte
 </style>
 </head>
 <body>
-<div id="msg">Loading Eaglercraft 26.3…</div>
+<div id="msg">Loading game…</div>
 <div id="track"><div id="fill"></div></div>
 <div id="sub">The game starts as soon as the file is here.</div>
 <script>
 (function () {
   "use strict";
-  // The same client file from the repository, served by rawcdn.githack.com (Cloudflare's network). That is much
-  // faster than our own host for this 77 MB file. On any error we open our own copy instead.
-  var FAST_URL = "https://rawcdn.githack.com/FrostsDev2/Tide/main/launcher/play/clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html";
-  var SELF_PATH = "play/clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html";
-  var TOTAL = 77553566;      // text size of index.html, for the progress bar only
-  var search = location.search, hash = location.hash;
+  // A big client page: the same file from the repository, served by rawcdn.githack.com (Cloudflare's network).
+  // That is much faster than our own host for these 55-86 MB pages. On any error we open our own copy instead.
+  // The launcher sends the client path in ?c=, e.g. fast-client.html?c=clients%2Feaglercraft-26.3%2F...%2Findex.html
+  var CDN_BASE = "https://rawcdn.githack.com/FrostsDev2/Tide/main/launcher/play/";
+  // Page text sizes, for the progress bar (unknown: shows MB instead)
+  var SIZES = {
+    "clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html": 77553566,
+    "clients/eaglercraft-26.2/wasm/20261201-2d435160a7/index.html": 76327559,
+    "clients/26.3-jm/wasm/20261221-jm/index.html": 85825864,
+    "clients/eymen-1.20.6/wasm/20261121-c3baf738fb/index.html": 55586542
+  };
+  var CLIENT_RX = /^clients\/[A-Za-z0-9._-]+\/(js|wasm)\/[A-Za-z0-9._-]+\/index\.html$/;
+  var params = new URLSearchParams(location.search);
+  var c = params.get("c") || "";
+  params.delete("c");
+  var qs = params.toString();
+  var real = "play/" + c + (qs ? "?" + qs : "") + location.hash;    // the normal client address on this site
   var fill = document.getElementById("fill"), msg = document.getElementById("msg");
-  var done = false, idle = 0;
+  var total = SIZES[c] || 0, done = false, idle = 0;
 
   function fallback() {
     if (done) return;
     done = true;
     clearInterval(idle);
-    location.replace(SELF_PATH + search + hash);
+    location.replace(real);
   }
 
+  if (!CLIENT_RX.test(c)) { location.replace("index.html"); return; }
   if (!/^https?:$/.test(location.protocol) || typeof fetch !== "function") { fallback(); return; }
 
   var controller = typeof AbortController === "function" ? new AbortController() : null;
@@ -49,13 +61,13 @@ body { display: flex; flex-direction: column; align-items: center; justify-conte
     clearInterval(idle);
     // Same address as the normal client page, so the relative runtime script (../../../_runtime/xl-runtime.js)
     // loads as usual and the game stays on this domain (same saves and profile).
-    try { history.replaceState(null, "", SELF_PATH + search + hash); } catch (error) {}
+    try { history.replaceState(null, "", real); } catch (error) {}
     document.open();
     document.write(html);
     document.close();
   }
 
-  fetch(FAST_URL, { mode: "cors", credentials: "omit", signal: controller ? controller.signal : undefined })
+  fetch(CDN_BASE + c, { mode: "cors", credentials: "omit", signal: controller ? controller.signal : undefined })
     .then(function (response) {
       if (!response.ok) throw new Error("HTTP " + response.status);
       if (!response.body || typeof TextDecoder !== "function") return response.text();
@@ -69,16 +81,20 @@ body { display: flex; flex-direction: column; align-items: center; justify-conte
           last = Date.now();
           got += step.value.length;
           parts.push(decoder.decode(step.value, { stream: true }));
-          var pct = Math.min(99, Math.round(got / TOTAL * 100));
-          fill.style.width = pct + "%";
-          msg.textContent = "Loading Eaglercraft 26.3… " + pct + "%";
+          if (total) {
+            var pct = Math.min(99, Math.round(got / total * 100));
+            fill.style.width = pct + "%";
+            msg.textContent = "Loading game… " + pct + "%";
+          } else {
+            msg.textContent = "Loading game… " + Math.round(got / 104857.6) / 10 + " MB";
+          }
           return pump();
         });
       }
       return pump();
     })
     .then(function (html) {
-      if (typeof html !== "string" || html.indexOf("eag-inline-sounds") < 0) throw new Error("Unexpected file");
+      if (typeof html !== "string" || html.indexOf("__xlBuild") < 0) throw new Error("Unexpected file");
       finish(html);
     })
     .catch(function () { fallback(); });

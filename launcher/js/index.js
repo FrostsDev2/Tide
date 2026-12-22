@@ -480,21 +480,27 @@ function playLink(game) {
     return hash ? link + '?xl=1' + hash : link;
 }
 
-// Fast start for the big 26.3 client (2026-12-22): a 77 MB page takes about twice as long from our own host
-// as from rawcdn.githack.com (Cloudflare's network, same file from this repo). fast-263.html loads that copy
-// and writes it into the normal client address, so the game stays on this domain with the same saves and
-// profile; if the copy fails it opens our own file. Links, copies and ?play= stay the normal client path.
-const FAST_CLIENTS = {
-    [PLAY_BASE + 'clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html']: 'fast-263.html'
-};
+// Fast start for the big client pages (2026-12-22): a 55-86 MB page takes about twice as long from our own
+// host as from rawcdn.githack.com (Cloudflare's network, the same files from this repo). fast-client.html
+// loads that copy and writes it into the normal client address, so the game stays on this domain with the
+// same saves and profile; if the copy fails it opens our own file. Links, copies and ?play= stay the normal
+// client path. 1.21.11 is not here: its page is 3 KB and its 44 MB assets.epw does not cache on githack.
+const FAST_CLIENTS = [
+    'clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html',
+    'clients/eaglercraft-26.2/wasm/20261201-2d435160a7/index.html',
+    'clients/26.3-jm/wasm/20261221-jm/index.html',
+    'clients/eymen-1.20.6/wasm/20261121-c3baf738fb/index.html'
+];
 function fastClientLink(link) {
     if (!link || !/^https?:$/.test(location.protocol)) return link;      // file://: the local file is already fast
-    for (const normal of Object.keys(FAST_CLIENTS)) {
-        if (link === normal || link.startsWith(normal + '?') || link.startsWith(normal + '#')) {
-            return FAST_CLIENTS[normal] + link.slice(normal.length);
-        }
-    }
-    return link;
+    let path = link, search = '', hash = '';
+    const hi = link.indexOf('#');
+    if (hi >= 0) { hash = link.slice(hi); path = link.slice(0, hi); }
+    const qi = path.indexOf('?');
+    if (qi >= 0) { search = path.slice(qi + 1); path = path.slice(0, qi); }
+    const client = FAST_CLIENTS.find((p) => path === PLAY_BASE + p);
+    if (!client) return link;
+    return 'fast-client.html?c=' + encodeURIComponent(client) + (search ? '&' + search : '') + hash;
 }
 
 // "1.8.8 · Modded", "1.8.8 · WASM", "1.12.2 · Coming soon"
