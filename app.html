@@ -3972,6 +3972,7 @@ function setTab(name, keepQuery) {
   else { $("#nav").classList.toggle("solid", scrollY > 20); }
   if (name !== "flix") mvLeave();
   presenceKick();
+  miniSync();
 }
 function go(name) {
   const h = name === "tide" ? "" : name === "flix" ? "movies" : name;
@@ -6304,7 +6305,8 @@ $("#frChatName").addEventListener("click", () => {
 /* ---- mini chat while a game is open ---- */
 function miniSync() {
   const bar = $("#miniChat"); if (!bar) return;
-  const show = !$("#player").hidden;
+  /* Shown while a game is open, and on the Minecraft Launcher tab (its page and its games). */
+  const show = !$("#player").hidden || currentTab === "launcher";
   if (bar.hidden === show) bar.hidden = !show;
   if (!show) { if (MC.open) miniClose(); return; }
   if (MC.open) miniRender();
