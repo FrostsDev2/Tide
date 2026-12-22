@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#95FF50">
+<title>Classroom</title>
+<link rel="icon" href="https://play-lh.googleusercontent.com/PNYNq4kPt-oJMEJb91DUYgsjMl9Ubx5KHP5c1UglZJd8FQWv0xvRL3mZdTvicuhaF0yQm00lV7RN0eAxUbkvQw">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050806;--text:#eef6f0;--muted:#84938a;
+  --accent:#95ff50;--accent-2:#c9ffab;--glow:149,255,80;--violet:122,107,174;
+  --line:rgba(149,255,80,.14);
+  --glass:rgba(12,18,15,.62);
+  --font:'Manrope',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;min-height:100dvh;padding:24px;-webkit-font-smoothing:antialiased}
+/* Centre the page when it fits, and let it scroll from the top when it does not. */
+body::before,body::after{content:"";flex:1 1 0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
+
+/* ---------- aurora background ---------- */
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;border-radius:50%;filter:blur(95px);display:block}
+.fx .o1{width:60vw;height:60vw;top:-24vw;left:-12vw;background:radial-gradient(circle at 35% 35%,rgba(var(--glow),.24),transparent 66%);animation:d1 22s ease-in-out infinite}
+.fx .o2{width:50vw;height:50vw;bottom:-22vw;right:-14vw;background:radial-gradient(circle at 55% 45%,rgba(var(--violet),.36),transparent 68%);animation:d2 28s ease-in-out infinite}
+.fx .o3{width:34vw;height:34vw;top:30vh;left:54vw;background:radial-gradient(circle at 50% 50%,rgba(149,255,80,.1),transparent 70%);animation:d3 34s ease-in-out infinite}
+@keyframes d1{50%{transform:translate(5vw,4vh) scale(1.14)}}
+@keyframes d2{50%{transform:translate(-5vw,-5vh) scale(1.1)}}
+@keyframes d3{50%{transform:translate(-6vw,5vh) scale(1.2)}}
+.gridlines{position:absolute;inset:0;background-image:linear-gradient(rgba(149,255,80,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(149,255,80,.045) 1px,transparent 1px);background-size:58px 58px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 5%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 5%,transparent 75%)}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- top pill bar ---------- */
+.topbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;
+  padding:8px 10px 8px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 14px 40px rgba(0,0,0,.4);
+  max-width:calc(100vw - 24px);white-space:nowrap}
+.brand{font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(180deg,var(--text) 20%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.srv{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;font-weight:700;color:var(--muted)}
+.srv i{width:7px;height:7px;border-radius:50%;background:#ff5566;flex:0 0 auto}
+.srv.on i{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.srv.on{color:var(--text)}
+
+/* ---------- content ---------- */
+main{position:relative;z-index:1;text-align:center;padding:clamp(24px,6vw,56px) clamp(16px,4vw,40px);max-width:860px;width:100%;
+  border-radius:30px;background:linear-gradient(180deg,rgba(14,22,18,.72),rgba(8,12,10,.6));border:1px solid var(--line);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+.mark{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:22px;animation:up .7s cubic-bezier(.2,.7,.3,1) both}
+.mark i{width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 16px rgba(var(--glow),.9)}
+h1{margin:0;font-size:clamp(38px,8.4vw,82px);font-weight:800;letter-spacing:-.045em;line-height:1.02;animation:up .7s .06s cubic-bezier(.2,.7,.3,1) both}
+h1 em{font-style:normal;background:linear-gradient(120deg,var(--accent),var(--accent-2) 55%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:16px 0 0;font-size:clamp(16px,2.6vw,22px);font-weight:600;color:var(--muted);animation:up .7s .12s cubic-bezier(.2,.7,.3,1) both}
+.feats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 0;animation:up .7s .16s cubic-bezier(.2,.7,.3,1) both}
+.feats span{padding:6px 13px;border-radius:999px;font-size:12px;font-weight:700;color:var(--text);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.feats span b{color:var(--accent);font-weight:800}
+.cta{margin-top:32px;animation:up .7s .2s cubic-bezier(.2,.7,.3,1) both}
+#launch{position:relative;display:inline-flex;align-items:center;gap:12px;height:58px;padding:0 36px;border-radius:999px;font-size:16px;font-weight:800;letter-spacing:.01em;color:#08120a;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 16px 40px rgba(var(--glow),.34);transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .25s,filter .2s}
+#launch svg{width:17px;height:17px;fill:currentColor}
+#launch:hover{transform:translateY(-3px);filter:brightness(1.06);box-shadow:0 22px 52px rgba(var(--glow),.48)}
+#launch:active{transform:translateY(0) scale(.985)}
+#launch.busy{pointer-events:none;opacity:.85}
+#hint{margin-top:14px;font-size:12.5px;color:var(--muted);animation:up .7s .26s cubic-bezier(.2,.7,.3,1) both}
+kbd{border:1px solid rgba(255,255,255,.14);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font:inherit;font-size:11.5px;color:var(--text)}
+
+/* ---------- server box ---------- */
+.serverbox{margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.07);animation:up .7s .32s cubic-bezier(.2,.7,.3,1) both}
+.serverbox h2{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.serverbox p{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.srvmeta{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:0 auto 12px;padding:10px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12.5px;color:var(--muted)}
+.srvmeta b{color:var(--text);font-weight:700}
+.srvmeta b.ok{color:var(--accent)}
+.srvmeta b.off{color:#ff6675}
+.acctline{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.acctline b{color:var(--accent)}
+footer{position:relative;z-index:1;margin-top:22px;font-size:12px;color:var(--muted);letter-spacing:.02em;text-align:center}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:560px){
+  .topbar{padding-left:14px;gap:8px}
+  .srv span{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  main{border-radius:24px}
+}
+@media(max-width:430px){
+  body{padding:62px 12px 14px}
+  .topbar{flex-wrap:wrap;justify-content:center;border-radius:22px;white-space:normal;padding:8px 12px;gap:6px 8px;width:calc(100vw - 24px)}
+  main{padding:22px 14px;border-radius:22px}
+  h1{font-size:clamp(30px,10vw,44px)}
+  .sub{font-size:15px}
+  .cta{margin-top:22px}
+  #launch{height:50px;padding:0 28px;font-size:15px}
+  .serverbox{margin-top:20px;padding-top:16px}
+  .srvmeta{padding:8px 12px;gap:4px 12px}
+}
+/* Short screens: Chromebooks and small laptop windows */
+@media(max-height:700px){
+  body{padding:72px 14px 4px}
+  main{padding:20px 22px;border-radius:24px}
+  .mark{margin-bottom:12px;font-size:12px}
+  h1{font-size:clamp(30px,7vw,54px)}
+  .sub{margin-top:10px;font-size:15.5px}
+  .feats{margin-top:14px;gap:6px}
+  .feats span{padding:5px 10px;font-size:11.5px}
+  .cta{margin-top:18px}
+  #launch{height:48px;padding:0 28px;font-size:15px}
+  #hint{margin-top:8px;font-size:12px}
+  .serverbox{margin-top:18px;padding-top:14px}
+  .serverbox h2{margin-bottom:4px}
+  .serverbox p{margin-bottom:8px;font-size:12px}
+  .srvmeta{padding:8px 12px;margin-bottom:8px;font-size:12px}
+  .acctline{margin-top:8px}
+  footer{margin-top:6px}
+}
+@media(max-height:560px){
+  body{padding:62px 10px 10px}
+  main{padding:14px 18px}
+  .mark{margin-bottom:8px}
+  h1{font-size:clamp(26px,6vw,40px)}
+  .sub{margin-top:6px;font-size:14px}
+  .feats{margin-top:10px}
+  .feats span{padding:4px 9px;font-size:11px}
+  .cta{margin-top:12px}
+  #launch{height:44px;padding:0 24px;font-size:14px}
+  #hint{margin-top:6px;font-size:11.5px}
+  .serverbox{margin-top:12px;padding-top:10px}
+  .serverbox p{margin-bottom:6px}
+  .srvmeta{margin-bottom:6px;padding:6px 10px}
+  footer{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true">
+  <i class="o1"></i><i class="o2"></i><i class="o3"></i>
+  <div class="gridlines"></div>
+  <canvas id="stars"></canvas>
+</div>
+
+<header class="topbar">
+  <span class="brand">Tide</span>
+  <span class="srv" id="srvPill"><i></i><span>Checking server…</span></span>
+</header>
+
+<main>
+  <div class="mark"><i></i>Tide Inc</div>
+  <h1>Tide is back&hellip;<br><em>Better than ever.</em></h1>
+  <p class="sub">Faster, cleaner, and loaded with more to play.</p>
+  <div class="feats">
+    <span><b>Tide</b> Games</span>
+    <span><b>GN-math</b> Games</span>
+    <span><b>Leaderboards</b></span>
+    <span><b>Accounts</b></span>
+    <span><b>Movies</b></span>
+  </div>
+  <div class="cta">
+    <button id="launch">
+      <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>
+      <span>Launch</span>
+    </button>
+  </div>
+  <p id="hint">Opens the library &middot; or press <kbd>Enter</kbd></p>
+
+  <div class="serverbox">
+    <h2>Server</h2>
+    <p>Accounts, favorites, playtime, and leaderboards live on the Tide server.</p>
+    <div class="srvmeta" id="srvMeta"></div>
+    <div class="acctline" id="acctLine"></div>
+  </div>
+</main>
+
+<footer>&copy; <span id="yr"></span> Tide Inc &middot; v3.0</footer>
+
+<script>
+const APP = "app.html";
+const DEFAULT_SERVER = "https://home-media-server.tailc7ece5.ts.net/tide";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+/* ---------- particles ---------- */
+const c = document.getElementById("stars"), x = c.getContext("2d");
+let w, h, bits = [], raf = null;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  w = c.width = innerWidth * d; h = c.height = innerHeight * d;
+  c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+  bits = Array.from({ length: Math.min(80, Math.round(innerWidth / 16)) }, () => ({
+    x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.5 + .5) * d,
+    vx: (Math.random() - .5) * .18 * d, vy: (Math.random() - .5) * .18 * d, t: Math.random() * Math.PI * 2
+  }));
+}
+function tick() {
+  x.clearRect(0, 0, w, h);
+  for (const p of bits) {
+    p.x += p.vx; p.y += p.vy; p.t += .02;
+    if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+    if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+    x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7);
+    x.fillStyle = "rgba(149,255,80," + (.16 + .32 * Math.abs(Math.sin(p.t))).toFixed(3) + ")"; x.fill();
+  }
+  raf = requestAnimationFrame(tick);
+}
+size();
+if (!reduce) raf = requestAnimationFrame(tick);
+addEventListener("resize", () => { size(); });
+addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = null; }
+  else if (!reduce && !raf) raf = requestAnimationFrame(tick);
+});
+
+/* ---------- server (fixed address) ---------- */
+const srvPill = document.getElementById("srvPill");
+const srvMeta = document.getElementById("srvMeta");
+const acctLine = document.getElementById("acctLine");
+let currentServer = null;
+
+function candidates() {
+  const list = [];
+  if (location.protocol.startsWith("http")) list.push(location.origin);
+  list.push(DEFAULT_SERVER);
+  return [...new Set(list.filter(Boolean))];
+}
+async function probe(base) {
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 3500);
+  try {
+    const r = await fetch(base + "/api/health", { signal: ac.signal, cache: "no-store" });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.service === "tide-home-server" ? { url: base, info: j } : null;
+  } catch { return null; } finally { clearTimeout(t); }
+}
+function paint(server) {
+  const user = store.get("tideUser", null), token = store.get("tideToken", "");
+  if (server) {
+    const inf = server.info || {};
+    srvPill.classList.add("on");
+    srvPill.querySelector("span").textContent = "Server online · " + (inf.online || 0) + " online · " + (inf.users || 0) + " accounts";
+    srvMeta.innerHTML = "<span>Status <b class=\"ok\">Online</b></span><span>Accounts <b>" + (inf.users || 0) + "</b></span><span>Online now <b>" + (inf.online || 0) + "</b></span><span>Version <b>" + (inf.version || "—") + "</b></span>";
+  } else {
+    srvPill.classList.remove("on");
+    srvPill.querySelector("span").textContent = "Server offline";
+    srvMeta.innerHTML = "<span>Status <b class=\"off\">Offline</b></span><span>Start it with <b>node server.js</b></span>";
+  }
+  acctLine.innerHTML = (user && token)
+    ? "Signed in as <b>" + String(user.username || "").replace(/[<>&]/g, "") + "</b> · open the app to see your standings"
+    : "Not signed in. Open the app, then use <b>Settings → Account</b> to sign in or create an account.";
+}
+async function connect() {
+  for (const url of candidates()) {
+    const hit = await probe(url);
+    if (hit) { currentServer = hit; paint(hit); return hit; }
+  }
+  currentServer = null; paint(null); return null;
+}
+
+/* ---------- launch ---------- */
+const launch = document.getElementById("launch");
+function appTarget() {
+  return new URL(APP, location.href).href;
+}
+const ICON = "https://play-lh.googleusercontent.com/PNYNq4kPt-oJMEJb91DUYgsjMl9Ubx5KHP5c1UglZJd8FQWv0xvRL3mZdTvicuhaF0yQm00lV7RN0eAxUbkvQw";
+function shell(target) {
+  return "<!doctype html><html lang='en'><head><meta charset='utf-8'>" +
+    "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>" +
+    "<title>Classroom</title>" +
+    "<link rel='icon' type='image/png' href=\"" + ICON + "\">" +
+    "<style>html,body{margin:0;height:100%;background:#050806;overflow:hidden}" +
+    "iframe{display:block;width:100%;height:100%;border:0;background:#050806}</style></head><body>" +
+    "<iframe id='app' src=\"" + target + "\" allow='fullscreen; autoplay; clipboard-write; accelerometer; gyroscope' allowfullscreen></iframe>" +
+    "</body></html>";
+}
+function fallback(target) { try { location.replace(target); } catch (_) { location.href = target; } }
+function go() {
+  launch.classList.add("busy");
+  setTimeout(() => launch.classList.remove("busy"), 900);
+  const target = appTarget();
+  fetch(target, { mode: "no-cors" }).catch(() => {});
+  /* Always open the app in a new about:blank tab with the Classroom shell. */
+  let blank = null;
+  try { blank = window.open("about:blank", "_blank"); } catch (_) {}
+  if (!blank || blank.closed) { fallback(target); return; }
+  try {
+    blank.document.open();
+    blank.document.write(shell(target));
+    blank.document.close();
+    blank.focus();
+  } catch (_) { try { blank.location.replace(target); } catch (_) { fallback(target); return; } }
+  /* Close this launcher tab once the app tab is open. If the browser blocks it, show a short note. */
+  setTimeout(() => {
+    try { window.close(); } catch (_) {}
+    setTimeout(() => {
+      try {
+        if (window.closed) return;
+        document.documentElement.innerHTML = "<head><meta charset='utf-8'><title>Classroom</title></head><body style='margin:0;height:100vh;display:grid;place-items:center;background:#050806;color:#eef6f0;font:600 16px system-ui,sans-serif'>Tide opened in a new tab. You can close this tab.</body>";
+      } catch (_) {}
+    }, 350);
+  }, 120);
+}
+launch.addEventListener("click", go);
+addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.repeat && e.target.tagName !== "INPUT") { e.preventDefault(); go(); }
+});
+
+paint(null);
+connect();
+</script>
+</body>
+</html>

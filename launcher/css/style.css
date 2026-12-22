@@ -1,0 +1,4682 @@
+/* Text font: Noto Sans, self-hosted (SIL OFL 1.1, licence in assets/fonts/noto-sans/OFL.txt), so no visit asks Google */
+@font-face {
+    font-family: 'Noto Sans';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../assets/fonts/noto-sans/noto-sans-latin.woff2') format('woff2');
+}
+/* Title and button font: Tiny5, self-hosted (SIL OFL 1.1, licence in assets/fonts/tiny5/OFL.txt) */
+@font-face {
+    font-family: 'Tiny5';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/tiny5/tiny5-latin.woff2') format('woff2');
+}
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+:root {
+    --ui-sidebar: #1e1e1e;
+    --ui-header: #2b2b2b;
+    --ui-main-dark: #131313;
+    --ui-footer: #262626;
+    --ui-hover: #353535;
+    --ui-active: #3e3e3e;
+    --ui-border: #0e0e0e;
+    --text-primary: #ffffff;
+    --text-secondary: #b8b8b8;
+    --discord-gray: #727272;
+    --ui-select: #3c8527;
+    --play-green: #3c8527;
+    --play-green-hover: #357a22;   /* darker on hover: white text keeps 5.3:1 (the old #4a9d31 was 3.4:1, research H4) */
+    --play-green-dark: #27581a;
+    --stone: #3b3b3b;
+    --stone-light: #646464;
+    --stone-dark: #1c1c1c;
+    --muted-yellow: #cdb15a;
+    --sidebar-width: clamp(14rem, 18vw, 17.5rem);
+    --font-ui: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mc: 'Tiny5', var(--font-ui);
+    color-scheme: dark;
+}
+/* The Classic look (picked in Settings > Appearance > Look or the Appearance tip; New Look is the default; config.js TEST_LOOK): the real Minecraft font, Tiny5 until it loads */
+html.look-classic {
+    --font-mc: 'Minecraft', 'Tiny5', var(--font-ui);
+}
+html, body {
+    height: 100%;
+}
+body {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-primary);
+    background-color: var(--ui-main-dark);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+}
+h1, p, ul {
+    margin: 0;
+}
+ul {
+    list-style: none;
+    padding: 0;
+}
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+img {
+    display: block;
+}
+.pixelated {
+    image-rendering: pixelated;
+}
+:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+
+/* Until the launcher knows where to open: what names a section stays out of sight, so another one never shows first */
+.is-landing #majorVersions,
+.is-landing #gameedition,
+.is-landing .gameSelection .dropdown,
+.is-landing #playbutton {
+    visibility: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    background-color: var(--ui-sidebar);
+    border-right: 1px solid var(--ui-border);
+    scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar {
+    display: none;
+}
+.sidebarGroup {
+    display: flex;
+    flex-direction: column;
+}
+/* The version list scrolls on its own, so Discord, Credits and Settings always stay in view */
+.sidebarVersions {
+    flex: 1 1 auto;
+    min-height: 7.5rem;
+    overflow-y: auto;
+    scrollbar-color: var(--ui-border) transparent;
+    scrollbar-width: thin;
+}
+.sidebarVersions .sidebarOption {
+    flex: none;
+}
+.sidebarVersions.has-more {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+}
+.sidebarMajor {
+    display: contents;
+}
+.sidebarBottom {
+    flex: none;
+    margin-top: auto;
+    padding-bottom: 0.5rem;
+}
+.sidebarOption[hidden] {
+    display: none;
+}
+.sidebarOption {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.6rem 1.25rem;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+.sidebarOption:hover {
+    background-color: var(--ui-hover);
+}
+.sidebarOption:active {
+    background-color: var(--ui-active);
+}
+.sidebarOption img {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    object-fit: contain;
+}
+.sidebarOption.selected {
+    font-weight: 700;
+    background-color: var(--ui-hover);
+}
+.sidebarOption.selected::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background-color: var(--ui-select);
+}
+.sidebarBrand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: 4.5rem;
+    padding: 0 1.25rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--ui-border);
+}
+.sidebarBrand {
+    gap: 0.9rem;
+    font-weight: 700;
+}
+.sidebarBrand img {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 4px;
+    object-fit: contain;
+}
+.brandText {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    min-width: 0;
+}
+.brandText > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+/* A mirror (own domain): "Mirror ?" under the name, linking to the main site, with a hover / focus note */
+.sidebarBrand { position: relative; z-index: 60; }
+.mirrorTag {
+    position: static;     /* the note is placed against the whole name area, so it fits inside the sidebar */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.25rem 0.1rem 0.45rem;
+    border: 1px solid var(--ui-border);
+    border-radius: 999px;
+    color: var(--muted, #b8b8b8);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.4;
+}
+.mirrorTag[hidden] { display: none; }
+.mirrorTag:hover, .mirrorTag:focus-visible { color: #fff; border-color: var(--ui-select); }
+/* EaglerList's portal: the same tag saying EaglerList, a button (js/index.js), not a link */
+.mirrorTag.embedTag { cursor: pointer; }
+.mirrorQ {
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--ui-border);
+    color: #fff;
+    font-size: 0.65rem;
+}
+.mirrorTip {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: calc(100% - 0.25rem);
+    z-index: 50;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    background: #1e1e1e;
+    color: #e8e8e8;
+    font-size: 0.78rem;
+    font-weight: 400;
+    white-space: normal;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.12s;
+    pointer-events: none;
+}
+.mirrorTag:hover .mirrorTip, .mirrorTag:focus-visible .mirrorTip { visibility: visible; opacity: 1; }
+.sidebarBottom .sidebarOption {
+    min-height: 3rem;
+}
+.sidebarDiscord .discordIcon {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.1rem;
+    color: #8c96f5;
+}
+.sidebarBottom .sidebarOption img {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+.sidebarIcon {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.15rem;
+    color: var(--text-secondary);
+}
+.sidebarOption.selected .sidebarIcon {
+    color: var(--text-primary);
+}
+/* Bottom of the sidebar: version on the left, Legal on the right, the disclaimer under them */
+.launcherFoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1.25rem 0;
+}
+.launcherDisclaimer {
+    flex-basis: 100%;
+    margin-top: 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.62rem;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+}
+/* Phones hide the sidebar foot: the same lines end the Settings page there */
+.pageFoot {
+    display: none;
+}
+/* Phones: one short "not affiliated" line under the play bar (the sidebar's foot says it on wider screens) */
+.barDisclaimer {
+    display: none;
+}
+@media (max-width: 760px) {
+    .barDisclaimer {
+        display: block;
+        grid-column: 1 / -1;
+        order: 99;
+        margin: -0.35rem 0 -0.2rem;
+        color: var(--text-secondary);
+        font-size: 0.62rem;
+        line-height: 1.35;
+        letter-spacing: 0.02em;
+        text-align: center;
+    }
+    .pageFoot.creditsFoot {
+        padding: 1.25rem 1rem 0.5rem;
+    }
+}
+.launcherVersion {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+/* The main site's stage beside the version (site.json "stage", the admin panel's Stage): Open Beta or Alpha */
+.versionLine {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.versionLine .launcherVersion { margin: 0; }
+.stageTag {
+    display: inline-block;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--ui-select);
+    border-radius: 3px;
+    color: var(--text-primary);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.stageTag[hidden] { display: none; }
+.stageTag[data-stage="testing"] { border-color: #e0a526; color: #f0c25a; }
+html[data-theme="light"] .stageTag[data-stage="testing"] { border-color: #a86f00; color: #7a5200; }
+.legalLink {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.legalLink:hover,
+.legalLink.selected {
+    color: var(--text-primary);
+}
+
+/* Main */
+.mainPage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+.gameHeader {
+    padding: 1.25rem 1.75rem 0;
+    background-color: var(--ui-header);
+    box-shadow: 0 1px 0 var(--ui-border);
+    z-index: 1;
+}
+.currentGame {
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+.gameTabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 0.4rem;
+}
+.headerButton {
+    padding: 0.7rem 0.9rem 0.8rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s ease;
+}
+.headerButton:hover {
+    color: var(--text-primary);
+}
+.headerButton.selected {
+    color: var(--text-primary);
+    font-weight: 700;
+    border-bottom-color: var(--ui-select);
+}
+.tabPanel[hidden] {
+    display: none;
+}
+.gameBg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Original art drawn in code (claude-handoff/backgrounds-render.py), one per version: index.js sets --hero (showHero).
+       No picture until then, so the first paint never fetches a general one the page swaps straight away */
+    background: var(--ui-main-dark) var(--hero, none) center / cover no-repeat;
+    scrollbar-color: var(--stone-dark) transparent;
+    scrollbar-width: thin;
+}
+/* The first view of the Play page: exactly one screen, Featured starts below it */
+.playFirst {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+}
+.playHero {
+    position: relative;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 2.5rem;
+}
+/* Title art over the background (transparent PNG) */
+.heroTitle {
+    flex: none;
+    /* sized and placed like the Java launcher's logo: centered, near the top, about 2/5 of the width */
+    width: clamp(14rem, 42%, 28rem);
+    height: auto;
+    margin-top: clamp(1.25rem, 5vh, 3rem);
+    filter: drop-shadow(0 0.4rem 0.6rem rgba(0, 0, 0, 0.55));
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Banners from the admin panel: a strip along the top of the Play page (one at a time) */
+.siteBanners {
+    flex: none;
+    width: 100%;
+    background-color: var(--stone);
+    border: 2px solid;
+    border-color: var(--stone-light) var(--stone-dark) var(--stone-dark) var(--stone-light);
+}
+.siteBanners[hidden] {
+    display: none;
+}
+.siteBanner {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.9rem;
+    padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+    animation: fadeIn 0.2s ease;
+}
+.siteBannerIcon {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--text-secondary);
+}
+.siteBannerIcon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.siteBannerIcon.is-discord {
+    color: #8c96f5;
+}
+.siteBannerBody {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+.siteBannerLabel {
+    flex: none;
+    padding: 0.05rem 0.3rem;
+    color: var(--muted-yellow);
+    background-color: rgba(205, 177, 90, 0.14);
+    border: 1px solid var(--muted-yellow);
+    font-family: var(--font-mc);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.siteBannerTitle {
+    flex: 0 1 auto;
+    max-width: 50%;
+    overflow: hidden;
+    font-family: var(--font-mc);
+    font-weight: 400;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+.siteBannerText {
+    display: -webkit-box;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.siteBannerButton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 2.1rem;
+    padding: 0 0.9rem;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+    font-size: 0.8rem;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+}
+.siteBannerButton:active {
+    height: calc(2.1rem - 1px);
+    border-bottom-width: 2px;
+}
+.siteBannerClose,
+.siteBannerArrow {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--text-secondary);
+}
+.siteBannerClose:hover,
+.siteBannerArrow:hover {
+    color: var(--text-primary);
+    background-color: var(--stone-light);
+}
+.siteBannerClose svg,
+.siteBannerArrow svg {
+    width: 0.6rem;
+    height: 0.6rem;
+}
+.siteBannerNav {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+}
+.siteBannerDot {
+    width: 0.45rem;
+    height: 0.45rem;
+    background-color: var(--stone-dark);
+    box-shadow: inset 0 0 0 1px var(--stone-light);
+}
+.siteBannerDot:hover {
+    background-color: var(--stone-light);
+}
+.siteBannerDot.is-current {
+    background-color: var(--text-primary);
+    box-shadow: none;
+}
+@media (max-height: 34rem) {
+    .siteBannerText {
+        display: none;
+    }
+}
+
+/* Featured from the admin panel: below the panorama on the Play page, dark blocky stone drawn with gradients */
+.featuredHint {
+    position: absolute;
+    bottom: 0.6rem;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.5rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-family: var(--font-mc);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7);
+    transform: translateX(-50%);
+    transition: opacity 0.2s ease, visibility 0.2s;
+}
+.featuredHint:hover {
+    color: var(--text-primary);
+}
+.featuredHint[hidden] {
+    display: none;
+}
+.featuredHint.is-scrolled {
+    visibility: hidden;
+    opacity: 0;
+}
+.featuredHint svg {
+    width: 0.65rem;
+    height: 0.4rem;
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.7));
+}
+.siteFeatured {
+    flex: none;
+    width: 100%;
+    padding: 1.5rem 1.75rem 2rem;
+    background-color: #1d1d1d;
+    background-image:
+        repeating-conic-gradient(rgba(255, 255, 255, 0.022) 0 25%, transparent 0 50%),
+        repeating-conic-gradient(rgba(0, 0, 0, 0.14) 0 25%, transparent 0 50%),
+        repeating-conic-gradient(rgba(255, 255, 255, 0.016) 0 25%, transparent 0 50%);
+    background-position: 0 0, 8px 24px, 40px 16px;
+    background-size: 32px 32px, 80px 48px, 112px 144px;
+    border-top: 4px solid var(--ui-border);
+}
+.siteFeatured[hidden] {
+    display: none;
+}
+.featuredHeading {
+    margin: 0 0 1rem;
+    font-family: var(--font-mc);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+.featuredList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+}
+.featuredCard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 1.1rem;
+    background-color: var(--stone);
+    border: 2px solid;
+    border-color: var(--stone-light) var(--stone-dark) var(--stone-dark) var(--stone-light);
+    box-shadow: 0 0.25rem 0 rgba(0, 0, 0, 0.35);
+}
+.featuredTitle {
+    margin: 0;
+    max-width: 100%;
+    font-family: var(--font-mc);
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.featuredDate {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.featuredText {
+    max-width: 100%;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.featuredButton {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+    height: auto;
+    margin-top: auto;
+    padding: 0.4rem 1.5rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.featuredButton:active {
+    margin-top: auto;
+    transform: translateY(2px);
+    border-bottom-width: 4px;
+}
+
+/* Notifications from the admin panel: above everything, a running game too. The box lets clicks through. */
+.siteNotices {
+    position: fixed;
+    top: 1rem;
+    right: calc(1rem + var(--xl-ad-right, 0px));
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(21rem, calc(100vw - 2rem - var(--xl-ad-right, 0px) - var(--xl-ad-left, 0px)));
+    overflow-y: auto;
+    pointer-events: none;
+    scrollbar-width: none;
+}
+.siteNotices::-webkit-scrollbar {
+    display: none;
+}
+.siteNotices[hidden] {
+    display: none;
+}
+.siteNotice {
+    --level: #5da9e0;
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 0.6rem;
+    padding: 0.55rem 0.45rem 0.65rem 0.6rem;
+    background-color: var(--stone);
+    border: 2px solid;
+    border-color: var(--stone-light) var(--stone-dark) var(--stone-dark) var(--stone-light);
+    border-left: 4px solid var(--level);
+    pointer-events: auto;
+    animation: slideDown 0.18s ease;
+}
+.siteNotice.is-update {
+    --level: var(--play-green-hover);
+}
+.siteNotice.is-warning {
+    --level: #d9a404;
+}
+.siteNoticeIcon {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    width: 0.9rem;
+    height: 1rem;
+    padding-top: 0.1rem;
+    color: var(--level);
+}
+.siteNoticeIcon svg {
+    height: 0.8rem;
+}
+.siteNoticeBody {
+    flex: 1;
+    min-width: 0;
+}
+.siteNoticeTitle {
+    display: block;
+    font-family: var(--font-mc);
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+.siteNoticeText {
+    margin-top: 0.2rem;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.siteNoticeLink {
+    display: inline-block;
+    margin-top: 0.3rem;
+    color: var(--text-primary);
+    font-family: var(--font-mc);
+    font-size: 0.75rem;
+    text-underline-offset: 2px;
+}
+.siteNoticeLink:hover {
+    color: var(--level);
+}
+.siteNoticeClose {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-top: -0.1rem;
+    color: var(--text-secondary);
+}
+.siteNoticeClose:hover {
+    color: var(--text-primary);
+    background-color: var(--stone-light);
+}
+.siteNoticeClose svg {
+    width: 0.6rem;
+    height: 0.6rem;
+}
+.siteNoticeTimer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background-color: var(--level);
+    opacity: 0.7;
+    transform-origin: left;
+    animation: noticeDrain linear forwards;
+}
+.siteNotice.is-paused .siteNoticeTimer {
+    animation-play-state: paused;
+}
+@keyframes noticeDrain {
+    to { transform: scaleX(0); }
+}
+
+/* Installations */
+.installations {
+    overflow-y: auto;
+    background-color: var(--ui-main-dark);
+}
+.installationsInner {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 2rem 1.75rem 3rem;
+}
+.installationsHint {
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+}
+.installationsList {
+    border-top: 1px solid var(--ui-hover);
+}
+.installation {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--ui-hover);
+    transition: background-color 0.15s ease;
+}
+.installation:hover {
+    background-color: var(--ui-sidebar);
+}
+.installation img {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+.installation .versionText {
+    flex: 1;
+}
+.installation .playButton {
+    min-width: 0;
+    height: 2.5rem;
+    padding: 0 1.5rem;
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.installation:hover .playButton,
+.installation:focus-within .playButton {
+    opacity: 1;
+}
+
+/* Credits */
+.mainPage.is-page .gameTabs,
+.mainPage.is-page .tabPanel,
+.mainPage.is-page .gameSelection {
+    display: none;
+}
+.mainPage.is-page {
+    grid-template-rows: auto minmax(0, 1fr);
+}
+.mainPage.is-page .gameHeader {
+    padding-bottom: 1.25rem;
+}
+.sidePage {
+    overflow-y: auto;
+    background-color: var(--ui-main-dark);
+}
+.sidePage[hidden] {
+    display: none;
+}
+.creditsInner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    max-width: 38rem;
+    margin: 0 auto;
+    padding: 2rem 1.75rem 3rem;
+}
+/* Minecraft-style divider: stone bar with a light top and dark bottom bevel */
+.creditDivider,
+.creditSectionTitle.is-lined::before,
+.creditSectionTitle.is-lined::after {
+    height: 4px;
+    border: 0;
+    background-color: #4a4a4a;
+    box-shadow: inset 0 1px 0 #5e5e5e, inset 0 -1px 0 #2a2a2a, 0 0 0 1px #000;
+    opacity: 0.6;
+}
+.creditDivider {
+    margin: 0.5rem 0;
+}
+.creditSectionTitle {
+    margin: 0.5rem 0;
+    color: var(--text-primary);
+    font-family: var(--font-mc);
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.creditSectionTitle:first-child {
+    margin-top: 0;
+}
+/* Line, title, line. A long title wraps between the two, which keep a short stub at phone width. */
+.creditSectionTitle.is-lined {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+.creditSectionTitle.is-lined::before,
+.creditSectionTitle.is-lined::after {
+    content: '';
+    flex: 1 1 1.5rem;
+    min-width: 1.5rem;
+}
+.creditCard {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background-color: var(--ui-sidebar);
+    border: 1px solid var(--ui-hover);
+}
+.creditHead {
+    flex: none;
+    width: 6rem;
+    height: 6rem;
+    background-color: var(--ui-hover);
+}
+.creditText {
+    min-width: 0;
+}
+.creditRole {
+    text-wrap: balance;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+.creditName {
+    margin: 0.3rem 0 0.4rem;
+    font-family: var(--font-mc);
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+.creditBadges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+}
+.creditBadges li {
+    padding: 0.1rem 0.5rem;
+    color: #b9e6a8;
+    background-color: rgba(60, 133, 39, 0.22);
+    border: 1px solid rgba(60, 133, 39, 0.6);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.creditEmail {
+    color: #7fc66a;
+    overflow-wrap: anywhere;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.creditDiscord {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+    color: var(--discord-gray);
+    -webkit-user-select: text;
+    user-select: text;
+}
+.discordIcon {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+}
+.creditDiscord.is-empty {
+    font-style: italic;
+}
+.creditEmail.is-empty {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* Pixel icons, drawn for this launcher as 12x12 SVGs: full colour in toasts, one colour (currentColor) on buttons */
+.pixelIcon,
+.toastIcon {
+    --icon-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%238a5f12' d='M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1z'/%3E%3Cpath fill='%23f3d36b' d='M4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1z'/%3E%3Cpath fill='%233b2a10' d='M6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1z'/%3E%3C/svg%3E");
+    --mask-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1z'/%3E%3C/svg%3E");
+    --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%231d4a12' d='M10 1h1v1h-1zM11 1h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM4 10h1v1h-1z'/%3E%3Cpath fill='%236fd04a' d='M10 2h1v1h-1zM9 3h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM4 9h1v1h-1z'/%3E%3C/svg%3E");
+    --mask-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M10 1h1v1h-1zM11 1h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM4 10h1v1h-1z'/%3E%3C/svg%3E");
+    --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%235a1a0a' d='M5 0h1v1h-1zM6 0h1v1h-1zM4 1h1v1h-1zM7 1h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM11 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1z'/%3E%3Cpath fill='%23f0b429' d='M5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1z'/%3E%3Cpath fill='%232a1606' d='M5 3h1v1h-1zM6 3h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1z'/%3E%3C/svg%3E");
+    --mask-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M5 0h1v1h-1zM6 0h1v1h-1zM4 1h1v1h-1zM7 1h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM11 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1z'/%3E%3C/svg%3E");
+    display: inline-block;
+    flex: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    background-color: currentColor;
+    -webkit-mask: var(--mask-clock) center / contain no-repeat;
+    mask: var(--mask-clock) center / contain no-repeat;
+}
+.pixelIcon[data-icon="check"] {
+    -webkit-mask-image: var(--mask-check);
+    mask-image: var(--mask-check);
+}
+.pixelIcon[data-icon="alert"] {
+    -webkit-mask-image: var(--mask-alert);
+    mask-image: var(--mask-alert);
+}
+
+/* Not playable yet: a locked stone button with a clock, like a greyed-out button in the game */
+.comingSoon .playButton,
+.comingSoon .playButton:hover,
+.playButton.is-disabled,
+.playButton.is-disabled:hover,
+.smallButton.soonButton,
+.smallButton.soonButton:hover {
+    gap: 0.45rem;
+    min-width: 9.5rem;
+    color: #c4c4c4;
+    background-color: #3f3f3f;
+    border-bottom: 4px solid #1e1e1e;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.13), inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+    font-family: var(--font-mc);
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 #111;
+    cursor: not-allowed;
+    opacity: 1;
+}
+.smallButton.soonButton {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+.comingSoon .playButton .pixelIcon,
+.playButton.is-disabled .pixelIcon,
+.smallButton.soonButton .pixelIcon {
+    color: #e2c25a;
+    filter: drop-shadow(1px 1px 0 #111);
+}
+.comingSoon .playButton:active,
+.playButton.is-disabled:active,
+.smallButton.soonButton:active {
+    border-bottom-width: 4px;
+    margin-top: 0;
+}
+.playButton.is-disabled:focus-visible,
+.smallButton.soonButton:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+/* An unbuilt client's row: its icon greys out, like an item you haven't unlocked */
+.installation.comingSoon img {
+    filter: grayscale(1) brightness(0.7);
+}
+.installation.comingSoon .versionText strong {
+    color: var(--text-secondary);
+}
+
+/* Settings */
+.settingsInner {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 2rem 1.75rem 3rem;
+}
+.settingsHeading {
+    margin: 0 0 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.settingsGroup {
+    border-top: 1px solid var(--ui-hover);
+}
+.settingsGroup .settingsHeading {
+    margin-top: 1.25rem;
+}
+/* Settings tabs (js/index.js settingsTab), like the Minecraft Launcher's: a row of words, the open one white with a green
+   bar under it. Phones scroll the row sideways. While the settings search has words every tab's panel shows, none marked. */
+.settingsTabs {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0 0 0.5rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--ui-hover);
+    scrollbar-width: none;
+}
+.settingsTabs::-webkit-scrollbar {
+    display: none;
+}
+.settingsTab {
+    flex: none;
+    position: relative;
+    padding: 0.6rem 0 0.7rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.settingsTab:hover {
+    color: var(--text-primary);
+}
+.settingsTab[aria-selected="true"] {
+    color: var(--text-primary);
+}
+.settingsTab[aria-selected="true"]::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 3px;
+    background-color: var(--play-green);
+}
+.settingsTab:focus-visible {
+    outline-offset: -2px;
+}
+.settingsPane:focus-visible {
+    outline-offset: 4px;
+}
+/* The first section of a tab sits right under the tabs, without its own line */
+.settingsPane > .settingsGroup:not([hidden]):not(.searchHidden) ~ .settingsGroup {
+    border-top: 1px solid var(--ui-hover);
+}
+.settingsPane > .settingsGroup {
+    border-top: 0;
+}
+/* While searching, each tab's matches follow the last, so the line between sections comes back */
+.settingsInner.is-searching .settingsPane + .settingsPane > .settingsGroup:not([hidden]):not(.searchHidden) {
+    border-top: 1px solid var(--ui-hover);
+}
+.settingsPane .settingRow:last-child {
+    border-bottom: 0;
+}
+.settingRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--ui-hover);
+    cursor: pointer;
+}
+.settingRow > span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+.settingHint {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+/* On/off switch like the Minecraft Launcher's: green with a tick when on, grey with a cross when off */
+.switch {
+    flex: none;
+    position: relative;
+    width: 2.75rem;
+    height: 1.5rem;
+    margin: 0;
+    background-color: #4a4a4a;
+    border-radius: 999px;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(1.5rem - 6px);
+    height: calc(1.5rem - 6px);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 3.5l5 5M8.5 3.5l-5 5' stroke='%234a4a4a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 70% no-repeat;
+    border-radius: 50%;
+    transition: transform 0.15s ease;
+}
+.switch:checked {
+    background-color: var(--play-green);
+}
+.switch:checked::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.8 6.3l2.2 2.2 4.2-4.8' fill='none' stroke='%233c8527' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    transform: translateX(1.25rem);
+}
+.switch:focus-visible {
+    outline-offset: 2px;
+}
+
+.openRow {
+    cursor: default;
+}
+.openButtons {
+    display: flex;
+    flex: none;
+    flex-direction: row !important;
+    gap: 0.5rem;
+}
+.smallButton {
+    flex: none;
+    height: 2.25rem;
+    padding: 0 0.85rem;
+    white-space: nowrap;
+    background-color: var(--ui-hover);
+    border-bottom: 2px solid #1a1a1a;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.smallButton:hover {
+    background-color: var(--ui-active);
+}
+
+.settingSelect {
+    flex: none;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    color: var(--text-primary);
+    background-color: var(--ui-main-dark);
+    border: 1px solid #4a4a4a;
+    font: inherit;
+    font-size: 0.85rem;
+}
+.buildSwitch {
+    display: flex;
+    flex: none;
+    border: 1px solid #4a4a4a;
+}
+.buildSwitch button {
+    padding: 0.3rem 0.55rem;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+.buildSwitch button[aria-pressed="true"] {
+    color: var(--text-primary);
+    background-color: var(--play-green);
+}
+.buildSwitch button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Playing inside the launcher: the game fills the window; the launcher underneath is hidden */
+.gameOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background-color: #000;
+}
+.gameOverlay[hidden] {
+    display: none;
+}
+.gameFrameHolder,
+.gameFrameHolder iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+/* Game menu: three small lines in the corner; opens on hover, or click to keep it open */
+.gameMenu {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    pointer-events: none;   /* the hidden items' space must not take the game's mouse */
+}
+.gameMenuToggle,
+.gameMenuItems {
+    pointer-events: auto;
+}
+.gameMenuToggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0 0.4rem;
+    background-color: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    opacity: 0.4;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.gameMenuToggle span {
+    display: block;
+    height: 2px;
+    background-color: #fff;
+}
+.gameMenuItems {
+    display: flex;
+    flex-direction: column;
+    min-width: 11rem;
+    max-width: calc(100vw - 3rem);
+    max-height: calc(100vh - 1rem);
+    overflow-y: auto;
+    background-color: rgba(30, 30, 30, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-0.4rem);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
+}
+.gameMenuItems button {
+    padding: 0.6rem 0.9rem;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-align: left;
+}
+.gameMenuItems button:hover,
+.gameMenuItems button:focus-visible {
+    background-color: var(--ui-hover);
+}
+/* Info overlay controls (the overlay itself is drawn inside the game page) */
+.gameMenuSection {
+    display: flex;
+    flex-direction: column;
+    padding: 0.3rem 0 0.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.gameMenuHeading {
+    margin: 0;
+    padding: 0.35rem 0.9rem 0.2rem;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.gameMenuCheck {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.9rem;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.gameMenuCheck:hover {
+    background-color: var(--ui-hover);
+}
+.gameMenuCheck input {
+    accent-color: var(--ui-select);
+}
+.gameMenuChecks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+.gameMenuChecks .gameMenuCheck {
+    padding-right: 0.5rem;
+}
+.gameMenuNote {
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+.gameMenuRow .hudRange {
+    width: 6.5rem;
+}
+.gameMenuRow .hudBgValue {
+    flex: none;
+}
+.gameMenuRow {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.9rem;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+.gameMenuRow span {
+    flex: 1;
+}
+.gameMenuItems .gameMenuRow button {
+    min-width: 1.75rem;
+    padding: 0.2rem 0.4rem;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid transparent;
+}
+.gameMenuItems .gameMenuRow button.is-selected {
+    border-color: var(--ui-select);
+}
+.gameMenu:hover .gameMenuToggle,
+.gameMenu.is-open .gameMenuToggle,
+.gameMenuToggle:focus-visible {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.75);
+}
+.gameMenu:hover .gameMenuItems,
+.gameMenu.is-open .gameMenuItems {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* Tester notice (testing site only): a native modal dialog, so focus stays in it and Esc closes it. Scrolls on a small phone. */
+.testerNotice {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 1.3rem 1.3rem 1.1rem;
+    color: var(--text-primary, #fff);
+    background-color: var(--ui-footer);
+    border: 1px solid #3a3a3a;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+.testerNotice::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+.testerNotice p {
+    margin: 0.5rem 0;
+    color: var(--text-secondary);
+}
+.testerNotice strong {
+    color: var(--text-primary, #fff);
+}
+.testerNoticeTitle {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mc);
+    font-size: 1.2rem;
+    font-weight: 400;
+}
+.testerNoticeTitle:focus {
+    outline: none;
+}
+.testerNoticeHeading {
+    margin: 0.9rem 0 0.3rem;
+    font-size: 1rem;
+}
+.testerNoticeList {
+    margin: 0.3rem 0;
+    padding-left: 1.2rem;
+    color: var(--text-secondary);
+    list-style: disc;
+}
+.testerNoticeStatus {
+    padding: 0.5rem 0.7rem;
+    border-left: 3px solid #e0a030;
+    background-color: rgba(224, 160, 48, 0.12);
+}
+.testerNoticeStatus[hidden] {
+    display: none;
+}
+.testerNoticeButtons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+}
+.testerNoticeButtons button {
+    min-height: 2.75rem;          /* a 44 px touch target */
+    padding: 0.5rem 0.9rem;
+}
+.testerNoticeButtons [hidden] {
+    display: none;
+}
+@media (max-width: 480px) {
+    .testerNotice {
+        padding: 1rem;
+    }
+    .testerNoticeButtons {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+}
+
+/* Launcher popups (instead of the browser's own confirm boxes) */
+.dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.6);
+    animation: fadeIn 0.15s ease;
+}
+.dialog[hidden] {
+    display: none;
+}
+.dialogPanel {
+    width: min(26rem, 100%);
+    padding: 1.4rem 1.4rem 1.1rem;
+    background-color: var(--ui-footer);
+    border: 1px solid #3a3a3a;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+    animation: slideUp 0.15s ease;
+}
+.dialogTitle {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-mc);
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+.dialogText {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+/* .dialogPanel in front: .checkRow, later in this file, pulls rows up with a negative margin */
+.dialogPanel .dialogCheck {
+    margin-top: 1.1rem;
+}
+.dialogCheck[hidden] {
+    display: none;
+}
+.dialogButtons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+}
+.dialogButtons .textButton {
+    padding: 0.5rem 0.9rem;
+}
+body.is-playing > :not(.gameOverlay):not(.toast):not(.dialog):not(.siteNotices):not(.testerNotice) {
+    visibility: hidden;
+}
+body.is-playing .gameBg {
+    background-image: none;
+    animation: none;
+}
+
+/* Profile (opened from the head next to Play) */
+.playerChip {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+    transition: background-color 0.15s ease;
+}
+.playerChip:hover,
+.playerChip[aria-expanded="true"] {
+    background-color: var(--ui-hover);
+}
+.playerChip img {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--ui-hover);
+}
+.playerChip.is-off img,
+.playerChip.is-off span {
+    opacity: 0.45;
+}
+.playerChip span {
+    overflow: hidden;
+    font-family: var(--font-mc);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.profilePopover {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 100%;
+    z-index: 5;
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    padding: 1.1rem 1.25rem 0.35rem;
+    background-color: var(--ui-footer);
+    box-shadow: 0 -0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+    animation: slideUp 0.15s ease;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.profilePopover[hidden] {
+    display: none;
+}
+.profilePopover .settingRow {
+    border-top: 1px solid var(--ui-hover);
+    border-bottom: 0;
+    margin-top: 1rem;
+}
+.profileList {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0 -0.25rem 1rem;
+    padding: 0 0.25rem 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.profileTab {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    width: 4.25rem;
+    padding: 0.45rem 0.25rem 0.35rem;
+    border: 2px solid transparent;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    transition: background-color 0.15s ease;
+}
+.profileTab:hover {
+    background-color: var(--ui-hover);
+    color: var(--text-primary);
+}
+.profileTab[aria-pressed="true"] {
+    color: var(--text-primary);
+    background-color: var(--ui-hover);
+    border-color: var(--play-green);
+}
+.profileTab img {
+    width: 2.25rem;
+    height: 2.25rem;
+    background-color: var(--ui-active);
+}
+.profileTab span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.profileAddIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px dashed #5a5a5a;
+    color: var(--text-secondary);
+    font-size: 1.3rem;
+    line-height: 1;
+}
+.profileDeleteRow {
+    display: flex;
+    justify-content: flex-start;
+    padding-bottom: 0.6rem;
+}
+.profileDeleteRow[hidden] {
+    display: none;
+}
+.dangerText {
+    padding-left: 0;
+    color: #ff8a80;
+}
+.dangerText:hover {
+    color: #ffb3ad;
+}
+.profileEditor {
+    display: flex;
+    gap: 1.1rem;
+    align-items: flex-start;
+}
+.profilePreview {
+    flex: none;
+    width: 5rem;
+    height: 5rem;
+    background-color: var(--ui-hover);
+}
+.profileFields {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+}
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+.fieldLabel {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.field input,
+.field select {
+    width: 100%;
+    height: 2.4rem;
+    padding: 0 0.7rem;
+    color: var(--text-primary);
+    background-color: var(--ui-main-dark);
+    border: 1px solid #4a4a4a;
+    border-radius: 0;
+    font: inherit;
+}
+.field input:focus-visible,
+.field select:focus-visible {
+    outline: 2px solid var(--play-green);
+    outline-offset: -2px;
+}
+.settingHint.is-error {
+    color: #ff8a80;
+}
+.customSkin {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.customSkin[hidden] {
+    display: none;
+}
+.fileButton {
+    position: relative;
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    background-color: var(--ui-hover);
+    border-bottom: 2px solid #1a1a1a;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.fileButton:hover {
+    background-color: var(--ui-active);
+}
+.fileButton input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.fileButton:focus-within {
+    outline: 2px solid #fff;
+}
+.segmented {
+    display: flex;
+    align-self: flex-start;
+    border: 1px solid #4a4a4a;
+}
+.segmented label {
+    position: relative;
+    cursor: pointer;
+}
+.segmented input {
+    position: absolute;
+    opacity: 0;
+}
+.segmented span {
+    display: block;
+    padding: 0.35rem 0.8rem;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+.segmented input:checked + span {
+    color: var(--text-primary);
+    background-color: var(--play-green);
+}
+.segmented input:focus-visible + span {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+/* In-game overlay settings: readouts in two columns; the rest greys out while the overlay is off */
+.hudItems {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    gap: 0.35rem 1.25rem;
+}
+.hudItems label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+.hudItems input,
+.hudRange {
+    margin: 0;
+    accent-color: var(--ui-select);
+}
+.hudItems .is-later {
+    color: var(--text-secondary);
+    cursor: default;
+}
+.hudItems em {
+    margin-left: 0.3rem;
+    padding: 0 0.3rem;
+    font-size: 0.72rem;
+    font-style: normal;
+    text-transform: uppercase;
+    border: 1px solid #4a4a4a;
+}
+.hudRangeRow {
+    display: flex;
+    flex: none;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0.6rem;
+}
+.hudRange {
+    width: 9rem;
+}
+.hudBgValue {
+    min-width: 2.6rem;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    text-align: right;
+}
+.hudButtons {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.gameMenuModes button {
+    flex: 1;
+}
+.gameMenuItems .gameMenuActions button {
+    flex: 1;
+    padding: 0.35rem 0.4rem;
+}
+.gameMenuRow[hidden],
+.settingRow[hidden] {
+    display: none;
+}
+.hudControls.is-off .hudOptions,
+.hudControls.is-off .gameMenuChecks,
+.hudControls.is-off .gameMenuRow,
+.hudControls.is-off .gameMenuNote {
+    opacity: 0.5;
+}
+
+.checkRow {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: -0.35rem;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+.checkRow input {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    accent-color: var(--play-green);
+}
+.skinChoice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transition: opacity 0.15s ease;
+}
+/* Greyed out while the skin comes from the Java account */
+.skinChoice:disabled {
+    opacity: 0.4;
+}
+.skinChoice:disabled * {
+    cursor: not-allowed;
+}
+.profileIntro {
+    margin: -0.25rem 0 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.profileActions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 0 1rem;
+}
+.profileActions[hidden] {
+    display: none;
+}
+.textButton {
+    padding: 0.5rem 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.textButton:hover {
+    color: var(--text-primary);
+}
+.smallPlayButton {
+    min-width: 7rem;
+    height: 2.5rem;
+    padding: 0 1.25rem;
+    color: #fff;
+    background-color: var(--play-green);
+    border-bottom: 3px solid var(--play-green-dark);
+    font-family: var(--font-mc);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.smallPlayButton:hover {
+    background-color: var(--play-green-hover);
+}
+/* First visit: the profile editor opens as a centered welcome window */
+.modalBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background-color: rgba(0, 0, 0, 0.6);
+    animation: fadeIn 0.2s ease;
+}
+.modalBackdrop[hidden] {
+    display: none;
+}
+.profilePopover.is-welcome {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    z-index: 21;
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding-top: 1.4rem;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+    animation: none;
+}
+.profilePopover.is-welcome .settingsHeading {
+    color: var(--text-primary);
+    font-family: var(--font-mc);
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+}
+
+@media (min-width: 761px) {
+    .gameSelection .playButton.is-disabled {
+        min-width: 17rem;
+        font-size: 1.15rem;
+    }
+}
+
+/* Guide, What's new, checksums and game warnings (js/info.js) */
+.infoLinks {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin-top: 0.3rem;
+}
+.newsButton {
+    position: relative;
+}
+.newsDot {
+    position: absolute;
+    top: 0.05rem;
+    right: -0.5rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background-color: #7fc66a;
+}
+.newsDot[hidden] {
+    display: none;
+}
+.guideIntro {
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+.guideSection {
+    border-top: 1px solid var(--ui-hover);
+}
+.guideSection:last-of-type {
+    border-bottom: 1px solid var(--ui-hover);
+}
+.guideSection > summary {
+    padding: 0.8rem 0.25rem;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.guideSection > summary:hover {
+    background-color: var(--ui-hover);
+}
+.guideBody {
+    padding: 0 0.25rem 1rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.guideBody p + p,
+.guideBody p + .guideActions {
+    margin-top: 0.6rem;
+}
+.guideBody kbd {
+    padding: 0 0.3rem;
+    color: var(--text-primary);
+    border: 1px solid #4a4a4a;
+    font: 700 0.75rem/1.3rem var(--font-ui);
+}
+.guideKeys li + li {
+    margin-top: 0.4rem;
+}
+.infoWarning {
+    margin-bottom: 0.9rem;
+    padding: 0.6rem 0.75rem;
+    border-left: 3px solid var(--muted-yellow);
+    background-color: rgba(205, 177, 90, 0.1);
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+.infoWarning strong {
+    display: block;
+    color: var(--muted-yellow);
+}
+/* Settings › Java servers (js/wisp.js): the plain warning, the custom Wisp server field and the status line */
+.wispWarning {
+    margin: 0.75rem 0 0.25rem;
+    padding: 0.6rem 0.75rem;
+    border-left: 3px solid var(--muted-yellow);
+    background-color: rgba(205, 177, 90, 0.1);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+.wispWarning strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted-yellow);
+}
+.wispWarning ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    list-style: disc outside;
+}
+.wispWarning li + li {
+    margin-top: 0.2rem;
+}
+.wispCustom {
+    padding: 0.75rem 0 0.25rem;
+}
+.wispCustom[hidden] {
+    display: none;
+}
+.wispCustom input:disabled,
+#wispServer:disabled {
+    opacity: 0.6;
+}
+.wispStatus {
+    margin: 0.6rem 0 0;
+}
+.checksumNote {
+    margin-bottom: 0.5rem;
+}
+.checksumList dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+}
+.checksumHash {
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
+}
+.checksumFile {
+    flex-basis: 100%;
+    font-size: 0.85rem;
+}
+.checksumCopy {
+    padding: 0.2rem 0.7rem;
+    font-size: 0.8rem;
+}
+.newsList {
+    max-height: min(60vh, 28rem);
+    overflow-y: auto;
+    padding-right: 0.35rem;
+}
+.newsEntry + .newsEntry {
+    margin-top: 0.4rem;
+}
+.newsTitle {
+    margin-bottom: 0.3rem;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+}
+.newsList .legalList {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+/* The Details dialog with a warning and checksums can be taller than a phone */
+.dialogPanel:has(.checksumList) {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+}
+
+/* Legal page */
+.legalInner {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 2rem 1.75rem 3rem;
+}
+.legalNotice {
+    padding: 0.25rem 0 1rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.legalDisclaimer {
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.legalNotice p + p,
+.legalNotice .legalList {
+    margin-top: 0.6rem;
+}
+/* Other languages: the Legal page stays in English, and says so first */
+.legalLangNote {
+    color: var(--text-primary);
+    font-style: italic;
+}
+.legalNotice .legalLangNote[hidden] + p {
+    margin-top: 0;
+}
+.legalNotice strong {
+    color: var(--text-primary);
+}
+.legalNotice a,
+.inlineLink {
+    color: #7fc66a;
+}
+.legalSubheading {
+    margin: 1.1rem 0 0.2rem;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+.legalList {
+    padding-left: 1.1rem;
+    list-style: disc;
+}
+.legalList li + li {
+    margin-top: 0.3rem;
+}
+.legalNotice .legalUpdated {
+    margin-top: 1.1rem;
+    color: var(--text-primary);
+}
+.legalNotice code {
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.legalSources {
+    margin-top: 0.6rem;
+}
+.legalSources summary {
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.legalSourceList {
+    margin-top: 0.4rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+}
+.legalSourceList li + li {
+    margin-top: 0.2rem;
+}
+
+/* Ads (js/ads.js, only when config.js ADS has a site id). Room beside the launcher for NitroPay's side rails (300 px
+   wide, 10 px from the edge) and under it for the bottom anchor, so they never sit on the launcher. Gone again when
+   the ad script is blocked (the class comes off), and while a game is open nothing of the ads shows at all.
+   The rail widths are variables, so the fixed cards (notifications, toast, consent banner) keep out of the same room. */
+html.xl-ads body {
+    --xl-ad-right: 0px;
+    --xl-ad-left: 0px;
+    box-sizing: border-box;
+    padding: 0 var(--xl-ad-right) var(--xl-ad-bottom, 0px) var(--xl-ad-left);
+}
+@media (min-width: 1400px) {
+    html.xl-ads body {
+        --xl-ad-right: 320px;
+    }
+}
+@media (min-width: 1760px) {
+    html.xl-ads body {
+        --xl-ad-left: 320px;
+    }
+}
+html.xl-ads body.is-playing {
+    --xl-ad-right: 0px;
+    --xl-ad-left: 0px;
+    padding: 0;
+}
+body.is-playing .xl-ad,
+body.is-playing [id^="xl-ad-"] {
+    display: none !important;
+}
+
+/* Footer */
+.gameSelection {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    height: 5.5rem;
+    padding: 0 1.25rem;
+    background-color: var(--ui-footer);
+    box-shadow: 0 -1px 0 var(--ui-border);
+}
+.dropdown {
+    position: relative;
+    justify-self: start;
+    align-self: stretch;
+    display: flex;
+}
+.dropdownSelector,
+.dropdownOption {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 17rem;
+    max-width: 100%;
+    padding: 0 1rem;
+    text-align: left;
+}
+.dropdownSelector {
+    height: 100%;
+    transition: background-color 0.15s ease;
+}
+.dropdownSelector:hover,
+.dropdownSelector[aria-expanded="true"] {
+    background-color: var(--ui-hover);
+}
+.dropdownSelector img,
+.dropdownOption img {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+}
+.versionText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+.versionText strong {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.versionText span {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.dropdownIcon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: transform 0.2s ease;
+}
+.dropdownSelector[aria-expanded="true"] .dropdownIcon {
+    transform: rotate(180deg);
+}
+.dropdownMenu {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    width: 17rem;
+    max-height: 50vh;
+    overflow-y: auto;
+    background-color: var(--ui-footer);
+    box-shadow: 0 -0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+    z-index: 5;
+    animation: slideUp 0.15s ease;
+}
+.dropdownMenu[hidden] {
+    display: none;
+}
+.dropdownOption {
+    width: 100%;
+    height: 4rem;
+}
+.dropdownOption:hover {
+    background-color: var(--ui-hover);
+}
+.dropdownOption[aria-selected="true"] {
+    box-shadow: inset 4px 0 0 var(--ui-select);
+}
+
+/* Play button, styled after the Java Edition launcher */
+.playButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17rem;
+    height: 3.5rem;
+    padding: 0 2rem;
+    color: #fff;
+    background-color: var(--play-green);
+    border-bottom: 4px solid var(--play-green-dark);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+    font-family: var(--font-mc);
+    font-size: 1.4rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    transition: background-color 0.12s ease;
+}
+.playButton:hover {
+    background-color: var(--play-green-hover);
+}
+.playButton:active {
+    border-bottom-width: 2px;
+    margin-top: 2px;
+}
+.playButton:focus-visible {
+    outline-offset: 3px;
+}
+
+/* Google Analytics consent (CONSENT_MODE 'eu', where it's needed): a stone panel, two equal buttons */
+.consentBanner {
+    position: fixed;
+    left: calc(var(--sidebar-width) + 1rem + var(--xl-ad-left, 0px));
+    bottom: calc(6.5rem + var(--xl-ad-bottom, 0px));
+    z-index: 15;
+    width: min(26rem, calc(100vw - var(--sidebar-width) - 2rem - var(--xl-ad-left, 0px) - var(--xl-ad-right, 0px)));
+    padding: 0.9rem 1rem 1rem;
+    color: var(--text-primary);
+    background-color: var(--stone);
+    border: 2px solid var(--stone-dark);
+    box-shadow: inset 2px 2px 0 var(--stone-light), inset -2px -2px 0 var(--stone-dark), 0 0.75rem 2rem rgba(0, 0, 0, 0.55);
+    animation: slideUp 0.2s ease;
+}
+.consentBanner[hidden] {
+    display: none;
+}
+.consentTitle {
+    font-family: var(--font-mc);
+    font-size: 1rem;
+}
+.consentText {
+    margin-top: 0.4rem;
+    color: #e0e0e0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+.consentLegal {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.consentButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+}
+.consentButton {
+    height: 2.4rem;
+    color: #fff;
+    background-color: #6f6f6f;
+    border: 2px solid #111;
+    box-shadow: inset 2px 2px 0 #a5a5a5, inset -2px -2px 0 #444;
+    font-family: var(--font-mc);
+    font-size: 0.95rem;
+    text-shadow: 1px 1px 0 #3a3a3a;
+}
+.consentButton:hover,
+.consentButton:focus-visible {
+    background-color: #7d86b8;
+    box-shadow: inset 2px 2px 0 #b3bce6, inset -2px -2px 0 #4c5384;
+}
+
+/* Toast: a card like the game's advancement pop-ups. Dark panel, light inner rim, an item-slot icon,
+   a yellow title in the launcher's display font, then the message. Slides in from the right. */
+.toast {
+    position: fixed;
+    top: calc(var(--notices-bottom, 0.5rem) + 0.5rem);
+    right: calc(1rem + var(--xl-ad-right, 0px));
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(21rem, calc(100vw - 2rem - var(--xl-ad-right, 0px) - var(--xl-ad-left, 0px)));
+    padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+    color: var(--text-primary);
+    background-color: #1f1f1f;
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 2px #5c5c5c, inset 0 0 0 4px #121212, 0 0.5rem 1.5rem rgba(0, 0, 0, 0.55);
+}
+.toast[hidden] {
+    display: none;
+}
+.toast.is-visible {
+    animation: toastIn 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.toast.is-leaving {
+    animation: toastOut 0.2s ease-in forwards;
+}
+.toastIcon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: #8b8b8b var(--icon-alert) center / 1.75rem no-repeat;
+    box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #c6c6c6;
+    image-rendering: pixelated;
+    -webkit-mask: none;
+    mask: none;
+}
+.toastIcon[data-icon="clock"] {
+    background-image: var(--icon-clock);
+}
+.toastIcon[data-icon="check"] {
+    background-image: var(--icon-check);
+}
+.toastBody {
+    min-width: 0;
+}
+.toastTitle {
+    color: #ffd94a;
+    font-family: var(--font-mc);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-shadow: 2px 2px 0 #3f3300;
+}
+.toast[data-kind="alert"] .toastTitle {
+    color: #ffae6b;
+    text-shadow: 2px 2px 0 #3d1f05;
+}
+.toast[data-kind="check"] .toastTitle {
+    color: #8fe46a;
+    text-shadow: 2px 2px 0 #183a0c;
+}
+.toastText {
+    margin-top: 0.2rem;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+@keyframes toastIn {
+    from { opacity: 0; transform: translateX(calc(100% + 1rem)); }
+}
+@keyframes toastOut {
+    to { opacity: 0; transform: translateX(calc(100% + 1rem)); }
+}
+
+/* Page switch, like the Java launcher: new content fades in while sliding up a little */
+.pageIn {
+    animation: pageIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes pageIn {
+    from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes fadeOut {
+    to { opacity: 0; transform: translateY(-0.5rem); }
+}
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-0.75rem); }
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(0.5rem); }
+}
+/* The sidebar is already there at these widths: the bar's three columns can't keep the desktop Play button */
+@media (min-width: 761px) and (max-width: 900px) {
+    .gameSelection {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 0.75rem;
+    }
+    .gameSelection .dropdown {
+        justify-self: stretch;
+        min-width: 0;
+    }
+    .gameSelection .dropdownSelector {
+        width: 100%;
+    }
+    .gameSelection .playerChip span {
+        display: none;
+    }
+    .gameSelection .playButton,
+    .gameSelection .playButton.is-disabled {
+        min-width: 13rem;
+        padding: 0 1rem;
+        font-size: 1.15rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Small screens: sidebar becomes a scrolling top bar */
+@media (max-width: 760px) {
+    body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-right: 0;
+        border-bottom: 1px solid var(--ui-border);
+    }
+    .sidebarGroup {
+        flex-direction: row;
+    }
+    .sidebarVersions {
+        flex: none;
+        min-height: 0;
+        overflow: visible;
+    }
+    .sidebarVersions.has-more {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .sidebar.has-more {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    }
+    .sidebarPrefix {
+        display: none;
+    }
+    .sidebarBottom {
+        margin: 0 0 0 auto;
+        padding: 0;
+    }
+    .sidebarOption,
+    .sidebarBottom .sidebarOption {
+        flex-direction: column;
+        gap: 0.3rem;
+        width: auto;
+        min-height: 0;
+        padding: 0.6rem 0.85rem;
+        font-size: 0.72rem;
+        white-space: nowrap;
+        text-align: center;
+    }
+    .sidebarOption img,
+    .sidebarIcon,
+    .sidebarDiscord .discordIcon,
+    .sidebarBrand img,
+    .sidebarBottom .sidebarOption img {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+    .sidebarBrand {
+        min-height: 0;
+        margin: 0;
+        padding: 0 0.85rem;
+        border-bottom: 0;
+        border-right: 1px solid var(--ui-border);
+    }
+    .brandText > span,
+    .launcherFoot {
+        display: none;
+    }
+    .mirrorTip { display: none; }     /* the bar would cut it off; a tap goes to the main site, the label says why */
+    .pageFoot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 0 0.5rem;
+    }
+    .consentBanner {
+        left: calc(1rem + var(--xl-ad-left, 0px));
+        right: calc(1rem + var(--xl-ad-right, 0px));
+        bottom: calc(5.5rem + var(--xl-ad-bottom, 0px));
+        width: auto;
+    }
+    .sidebarOption.selected::before {
+        inset: auto 0 0 0;
+        width: auto;
+        height: 3px;
+    }
+    .mainPage {
+        min-height: 0;
+    }
+    .gameHeader {
+        padding: 0.9rem 1rem 0;
+    }
+    .gameSelection {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        height: auto;
+        padding: 0.75rem;
+        gap: 0.75rem;
+    }
+    .dropdownSelector {
+        width: 100%;
+        min-height: 3.5rem;
+        padding: 0 0.6rem;
+    }
+    .dropdown {
+        justify-self: stretch;
+        min-width: 0;
+    }
+    .dropdownMenu {
+        width: calc(100vw - 1.5rem);
+        max-width: 28rem;
+        margin-bottom: 0.75rem;
+    }
+    /* Long client names: up to two lines in the list instead of cutting them off */
+    .dropdownOption {
+        height: auto;
+        min-height: 4rem;
+        padding-top: 0.45rem;
+        padding-bottom: 0.45rem;
+    }
+    .dropdownOption .versionText strong {
+        display: -webkit-box;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+    .playButton {
+        min-width: 0;
+        padding: 0 1.5rem;
+        font-size: 1.15rem;
+    }
+    .installation .playButton {
+        opacity: 1;
+    }
+    .playerChip {
+        padding: 0.25rem;
+    }
+    .gameSelection .playButton {
+        padding: 0 0.9rem;
+        font-size: 1rem;
+    }
+    .gameSelection .playButton.is-disabled {
+        min-width: 0;
+        padding: 0 0.8rem;
+        font-size: 0.8rem;
+    }
+    /* A full name in a section that mixes versions: two lines, so the player can tell which game Play starts */
+    #gametitle {
+        display: -webkit-box;
+        font-size: 0.9rem;
+        line-height: 1.15;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+    #gameversion {
+        font-size: 0.75rem;
+    }
+    .playerChip span {
+        display: none;
+    }
+    .profilePopover {
+        right: 0.75rem;
+        left: 0.75rem;
+        width: auto;
+    }
+    .settingsInner {
+        padding: 1rem;
+    }
+    .openRow {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .hudPosChoice,
+    .hudModeChoice {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .creditsInner,
+    .installationsInner {
+        padding: 1rem;
+    }
+    /* The build switch goes on a line of its own, under the text, so the name keeps the width */
+    .installation {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.5rem 0.75rem;
+        padding: 0.75rem 0.5rem;
+    }
+    .installation .playButton {
+        grid-area: 1 / 3;
+    }
+    .installation .buildSwitch {
+        grid-area: 2 / 2;
+        justify-self: start;
+    }
+    .comingSoon .playButton,
+    .comingSoon .playButton:hover {
+        min-width: 0;
+        height: 2.25rem;
+        padding: 0 0.7rem;
+        font-size: 0.7rem;
+        letter-spacing: 0.04em;
+    }
+    #minorList .versionText strong {
+        white-space: normal;
+    }
+    .creditCard {
+        gap: 0.9rem;
+        padding: 1rem;
+    }
+    .siteBanner {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.45rem 0.55rem;
+        padding: 0.5rem;
+    }
+    .siteBannerBody {
+        flex: 1 1 calc(100% - 4rem);
+        flex-wrap: wrap;
+        gap: 0.2rem 0.5rem;
+    }
+    .siteBannerTitle {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .siteBannerText {
+        display: block;
+        flex-basis: 100%;
+    }
+    .siteBannerClose {
+        order: 1;
+    }
+    .siteBannerNav {
+        order: 2;
+        margin-right: auto;
+        align-self: center;
+    }
+    .siteBannerArrow {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+    .siteBannerDot {
+        width: 0.6rem;
+        height: 0.6rem;
+    }
+    .siteBannerButton {
+        order: 3;
+        flex-grow: 1;
+    }
+    .siteBannerNav + .siteBannerButton {
+        flex-grow: 0;
+    }
+    .siteFeatured {
+        padding: 1.1rem 1rem 1.5rem;
+    }
+    .featuredButton {
+        align-self: stretch;
+    }
+    .siteNotices {
+        top: 0.5rem;
+        right: calc(0.5rem + var(--xl-ad-right, 0px));
+        width: calc(100vw - 1rem - var(--xl-ad-right, 0px) - var(--xl-ad-left, 0px));
+    }
+    .creditHead {
+        width: 4rem;
+        height: 4rem;
+    }
+    .creditName {
+        font-size: 1.1rem;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* The smallest phones: the name gets the room of the arrow */
+@media (max-width: 360px) {
+    .gameSelection {
+        gap: 0.5rem;
+        padding: 0.6rem;
+    }
+    .dropdownSelector .dropdownIcon {
+        display: none;
+    }
+    .dropdownSelector img {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+    .dropdownSelector {
+        gap: 0.4rem;
+        padding: 0 0.4rem;
+    }
+}
+
+/* Accessibility, phones and touch (research H4, K11) */
+/* Play buttons are real <button>s */
+.playButton {
+    cursor: pointer;
+}
+/* Tiny5 is a pixel font: only at 16 px or 24 px (1rem / 1.5rem), where its pixels line up; smaller text is in Noto Sans */
+.featuredHeading,
+.creditName,
+.dialogTitle,
+.profilePopover.is-welcome .settingsHeading,
+.playButton {
+    font-size: 1.5rem;
+}
+.featuredTitle,
+.siteNoticeTitle,
+.creditSectionTitle,
+.siteBannerTitle,
+.playerChip span,
+.smallPlayButton,
+.featuredButton,
+.consentButton {
+    font-size: 1rem;
+}
+.siteBannerLabel,
+.featuredHint,
+.siteNoticeLink,
+.siteBannerButton,
+.comingSoon .playButton,
+.comingSoon .playButton:hover,
+.playButton.is-disabled,
+.playButton.is-disabled:hover,
+.smallButton.soonButton,
+.smallButton.soonButton:hover {
+    font-family: var(--font-ui);
+    font-weight: 700;
+}
+@media (min-width: 761px) {
+    .gameSelection .playButton.is-disabled {
+        font-family: var(--font-mc);
+        font-weight: 400;
+        font-size: 1rem;
+    }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+    .gameSelection .playButton {
+        font-size: 1rem;
+    }
+}
+@media (max-width: 760px) {
+    .playButton,
+    .creditName {
+        font-size: 1rem;
+    }
+}
+/* Phones: the page is as tall as what's really visible, not the height with the browser's bars hidden */
+@supports (height: 100dvh) {
+    html,
+    body {
+        height: 100dvh;
+    }
+    .gameMenuItems {
+        max-height: calc(100dvh - 1rem);
+    }
+}
+/* "Mobile friendly" (clients.yaml touch: tested), the only touch label players see (Preston, 2026-11-22) */
+.versionText .touchTag {
+    color: var(--muted-yellow);
+    font-size: 0.8rem;
+}
+.versionText .touchTag[data-touch="tested"] {
+    color: #8fd16f;
+}
+.versionText .touchTag[data-touch="controls"] {
+    color: #9cc3e6;
+}
+/* A build with a mod loader (clients.yaml mods:): "Supports mods", or "Mods off" while the site has them off */
+.versionText .modsTag {
+    color: #e0a96d;
+    font-size: 0.8rem;
+}
+.versionText .modsTag[data-mods="off"] {
+    color: var(--muted-yellow);
+}
+/* Development site only: a client's favourites and views here (js/index.js clientStatsTag, client-stats.json). The launcher's
+   own secondary grey (Preston 2026-12-14: "make it grey"), so it reads as a quiet note beside the name in both themes */
+.versionText .clientStatsTag {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+/* Game credits: a row's Credits button, the dialog it opens and the Credits page's list (js/index.js creditList) */
+/* A small outlined chip like the JS/WASM switch beside it, with an "i" mark, so it reads as part of the row */
+.installation .creditsButton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem 0.3rem 0.45rem;
+    color: var(--text-secondary);
+    border: 1px solid #4a4a4a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.installation .creditsButton::before {
+    content: "i";
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.68rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: none;
+}
+/* The row's Link button (copies a ?client= link): the same chip as Credits, with a chain mark */
+.installation .rowActions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+}
+.installation .shareButton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.65rem 0.3rem 0.45rem;
+    color: var(--text-secondary);
+    border: 1px solid #4a4a4a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.installation .shareButton::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.installation .shareButton:hover,
+.installation .shareButton:focus-visible,
+.installation .creditsButton:hover,
+.installation .creditsButton:focus-visible {
+    color: var(--text-primary);
+    border-color: #6a6a6a;
+    background-color: var(--ui-hover);
+}
+.dialogBody {
+    margin-top: 0.25rem;
+}
+.gameCreditList {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+.gameCreditRow {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+    gap: 0.75rem;
+}
+.gameCreditRow dt {
+    color: var(--text-secondary);
+}
+.gameCreditRow dd {
+    margin: 0;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.gameCreditRow a {
+    color: inherit;
+    text-decoration: underline;
+}
+.gameCreditList .notConfirmed {
+    color: var(--muted-yellow);
+    font-style: italic;
+}
+.gameCreditNote {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+.gameCreditDisclaimer {
+    margin-top: 0.9rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+.gameCredits {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 38rem;
+    margin: 0 auto;
+    padding: 0 1.75rem 3rem;
+}
+.gameCredits[hidden] {
+    display: none;
+}
+.gameCreditsIntro {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+.gameCreditsAll summary {
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.gameCreditItems {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 0.9rem;
+    padding: 0;
+    list-style: none;
+}
+.gameCreditName {
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+}
+@media (max-width: 760px) {
+    .gameCredits {
+        padding: 0 1rem 2rem;
+    }
+    .gameCreditRow {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.1rem;
+    }
+    /* Second line: build switch on the left, Star/Details/Link on the right, across the whole row,
+       so the Play column stays narrow and the name keeps its width */
+    .installation .buildSwitch {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+    .installation .rowActions {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        justify-self: end;
+    }
+    .installation .versionText strong {
+        display: -webkit-box;
+        line-height: 1.2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+    /* the touch state is what a phone player needs most: never cut off */
+    .versionText .touchTag,
+    .versionText .modsTag {
+        white-space: normal;
+    }
+}
+/* A game held upright on a phone: a small hint, over the game, that never takes a tap */
+.rotateHint {
+    display: none;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+    .rotateHint {
+        position: absolute;
+        left: 50%;
+        bottom: 1rem;
+        z-index: 1;
+        display: block;
+        max-width: calc(100% - 2rem);
+        padding: 0.5rem 0.9rem;
+        color: #fff;
+        background-color: rgba(0, 0, 0, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 0.9rem;
+        text-align: center;
+        pointer-events: none;
+        transform: translateX(-50%);
+    }
+}
+
+/* Search on the list pages (js/index.js listSearch): a quiet field above the list, Minecraft-launcher dark */
+.searchHidden {
+    display: none !important;
+}
+.listSearch {
+    position: relative;
+    margin: 0 0 1rem;
+}
+.listSearch::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.8rem;
+    width: 1rem;
+    height: 1rem;
+    transform: translateY(-50%);
+    background-color: var(--text-secondary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+}
+.searchInput {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 0.9rem 0 2.4rem;
+    color: var(--text-primary);
+    background-color: var(--ui-sidebar);
+    border: 1px solid #3a3a3a;
+    border-radius: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.searchInput::placeholder {
+    color: #8a8a8a;
+}
+.searchInput:hover {
+    border-color: #4a4a4a;
+}
+.searchInput:focus {
+    outline: none;
+    border-color: var(--play-green);
+    background-color: var(--ui-header);
+}
+.searchInput:focus-visible {
+    box-shadow: 0 0 0 1px var(--play-green);
+}
+.searchEmpty {
+    padding: 1.5rem 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-align: center;
+}
+.gameCredits .listSearch {
+    margin-top: 1rem;
+}
+
+/* Search the whole launcher (js/index.js siteSearch): the list pages' search field, at the top right of the title bar.
+   A field on wider screens, a magnifier on phones that opens the field across the bar. Results drop down under it,
+   in the version dropdown's colours. */
+.gameHeader {
+    position: relative;
+}
+.siteSearch {
+    position: absolute;
+    top: 0.85rem;
+    right: 1.75rem;
+    width: var(--site-search-width);
+    z-index: 6;
+}
+.gameHeader {
+    --site-search-width: clamp(12rem, 26vw, 18rem);
+}
+.currentGame {
+    padding-right: calc(var(--site-search-width) + 1rem);
+}
+.siteSearch .listSearch {
+    margin: 0;
+}
+.siteSearch .searchInput {
+    height: 2.25rem;
+    padding-right: 2.2rem;
+    font-size: 0.85rem;
+}
+.siteSearch .searchInput::-webkit-search-cancel-button {
+    display: none;
+}
+.siteSearchKey {
+    position: absolute;
+    top: 50%;
+    right: 0.6rem;
+    min-width: 1.3rem;
+    padding: 0 0.3rem;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    border: 1px solid #4a4a4a;
+    font: 700 0.7rem/1.2rem var(--font-ui);
+    text-align: center;
+    pointer-events: none;
+}
+.siteSearch .searchInput:focus + .siteSearchKey,
+.siteSearch .searchInput:not(:placeholder-shown) + .siteSearchKey {
+    display: none;
+}
+.siteSearchToggle {
+    display: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--text-secondary);
+}
+.siteSearchToggle::before {
+    content: "";
+    display: block;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: auto;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.siteSearchToggle:hover {
+    color: var(--text-primary);
+    background-color: var(--ui-hover);
+}
+.siteSearchList {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    right: 0;
+    width: max(100%, 24rem);
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
+    background-color: var(--ui-footer);
+    border: 1px solid #3a3a3a;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+    scrollbar-color: var(--stone-dark) transparent;
+    scrollbar-width: thin;
+    animation: fadeIn 0.12s ease;
+}
+.siteSearchList[hidden] {
+    display: none;
+}
+.siteSearchGroup {
+    padding: 0.7rem 0.85rem 0.3rem;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.siteSearchOption {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
+}
+.siteSearchOption[aria-selected="true"] {
+    background-color: var(--ui-hover);
+    box-shadow: inset 4px 0 0 var(--ui-select);
+}
+.siteSearchIcon {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+}
+.siteSearchText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.siteSearchText strong {
+    overflow: hidden;
+    font-size: 0.88rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.siteSearchText span {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.siteSearchNone {
+    padding: 1rem 0.85rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+/* No results: Suggest it on Discord */
+.searchSuggest {
+    margin: 0;
+    padding: 0 0.85rem 1rem;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+.searchSuggest[hidden] { display: none; }
+#minorSuggest { padding: 0 0.5rem 1.5rem; text-align: center; margin-top: -1rem; }
+.searchSuggest .inlineLink { font-size: inherit; }
+/* What a search result opened: marked for a moment */
+.searchFlash {
+    background-color: var(--ui-active);
+    box-shadow: inset 3px 0 0 var(--play-green), -0.75rem 0 0 var(--ui-active), 0.75rem 0 0 var(--ui-active);
+    transition: background-color 0.3s ease;
+}
+.creditCard.searchFlash {
+    box-shadow: inset 3px 0 0 var(--play-green);
+}
+@media (max-width: 760px) {
+    .gameHeader {
+        --site-search-width: 2.25rem;
+    }
+    .siteSearch {
+        top: 0.5rem;
+        right: 0.6rem;
+    }
+    .siteSearchToggle {
+        display: block;
+    }
+    .siteSearch:not(.is-open) .siteSearchBox {
+        display: none;
+    }
+    .siteSearch.is-open {
+        left: 0.6rem;
+        width: auto;
+    }
+    .siteSearch.is-open .siteSearchToggle {
+        display: none;
+    }
+    .siteSearch .searchInput {
+        height: 2.5rem;
+        font-size: 1rem;      /* 16px: no zoom on focus in iOS Safari */
+        background-color: var(--ui-header);
+    }
+    .siteSearchKey {
+        display: none;
+    }
+    .siteSearchList {
+        width: 100%;
+        max-height: 60vh;
+    }
+}
+/* A row opened from a ?client= link: marked for a moment */
+.installation.isLinked {
+    background-color: var(--ui-active);
+    box-shadow: inset 3px 0 0 var(--play-green);
+}
+
+/* Overlay readouts picker (2026-11-24): cards in Settings, chips in the game menu, grouped, scrolling */
+.hudPicker {
+    padding: 0.75rem 0 1rem;
+    border-bottom: 1px solid var(--ui-hover);
+}
+.hudPicker[data-hud-picker="compact"] {
+    padding: 0.2rem 0.9rem 0.4rem;
+    border-bottom: 0;
+}
+.hudPickerTools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+}
+.hudPickerSearch {
+    flex: 1 1 12rem;
+    min-width: 0;
+    height: 2.25rem;
+    padding: 0 0.7rem;
+    color: var(--text-primary);
+    background-color: var(--ui-main-dark);
+    border: 1px solid var(--stone-light);
+    font: inherit;
+    font-size: 0.88rem;
+}
+.hudPickerSearch:focus-visible {
+    outline: 2px solid var(--ui-select);
+    outline-offset: 0;
+}
+.hudPickerGroups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    flex-basis: 100%;
+}
+.hudGroupChip {
+    padding: 0.25rem 0.7rem;
+    color: var(--text-secondary);
+    background-color: var(--ui-header);
+    border: 1px solid #4a4a4a;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.hudGroupChip[aria-pressed="true"] {
+    color: #fff;
+    background-color: var(--play-green-dark);
+    border-color: var(--play-green);
+}
+.hudPickerCount {
+    margin-right: auto;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+.hudPicker[data-hud-picker="compact"] .hudPickerCount {
+    font-size: 0.72rem;
+}
+.hudPicker[data-hud-picker="compact"] .hudPickerAll {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.72rem;
+}
+.hudCards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.5rem;
+    max-height: 26rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.25rem;
+}
+.hudGroupHead {
+    grid-column: 1 / -1;
+    margin: 0.5rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.hudGroupHead:first-child {
+    margin-top: 0;
+}
+.hudCard {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    background-color: var(--ui-header);
+    border: 1px solid #3a3a3a;
+    border-left: 3px solid #3a3a3a;
+    cursor: pointer;
+}
+.hudCard:hover {
+    background-color: var(--ui-hover);
+}
+.hudCard.is-on {
+    border-left-color: var(--play-green);
+}
+.hudCard.is-unavailable {
+    opacity: 0.6;
+}
+.hudCard[hidden], .hudChip[hidden], .hudGroupHead[hidden] {
+    display: none;
+}
+.hudCardText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+.hudCardText strong {
+    font-size: 0.92rem;
+}
+.hudCardSample {
+    align-self: flex-start;
+    padding: 0.1rem 0.4rem;
+    color: #fff;
+    background-color: rgba(0, 0, 0, 0.45);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    text-shadow: 0.1em 0.1em 0 #3f3f3f;
+    white-space: nowrap;
+}
+.hudCardHint, .hudCardNo {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+.hudCardNo {
+    color: var(--muted-yellow);
+}
+.hudCard .switch {
+    flex: none;
+    margin-top: 0.15rem;
+}
+.hudChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    max-height: 13rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.hudChips .hudGroupHead {
+    flex-basis: 100%;
+    font-size: 0.65rem;
+}
+.hudChip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    color: var(--text-secondary);
+    background-color: var(--ui-header);
+    border: 1px solid #4a4a4a;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.hudChip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.hudChip.is-on {
+    color: #fff;
+    background-color: var(--play-green-dark);
+    border-color: var(--play-green);
+}
+.hudChip:focus-within {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+.hudChip.is-unavailable {
+    opacity: 0.55;
+}
+.hudControls.is-off .hudPicker {
+    opacity: 0.5;
+}
+@media (max-width: 600px) {
+    .hudCards {
+        grid-template-columns: 1fr;
+        max-height: 22rem;
+    }
+}
+.hudPicker[data-hud-picker="compact"] {
+    width: 19rem;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.musicControls.is-off .musicOptions {
+    opacity: 0.5;
+}
+
+/* Music only with the Classic Look: hidden otherwise */
+.musicControls[hidden] { display: none; }
+
+/* ---- Favourites, Details, Join a server (2026-11-25) */
+.installation .favButton {
+    flex: none;
+    width: 2rem;
+    height: 1.9rem;
+    color: var(--text-secondary);
+    border: 1px solid #4a4a4a;
+    font-size: 1rem;
+    line-height: 1;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.installation .favButton[aria-pressed="true"] { color: #f5c542; border-color: #7a6a2a; }
+.installation .favButton:hover, .installation .favButton:focus-visible { color: #f5c542; background-color: var(--ui-hover); border-color: #6a6a6a; }
+.gameDetailHeading { margin: 0.9rem 0 0.4rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); }
+.gameDetailHeading:first-child { margin-top: 0; }
+.gameDetailList dd { white-space: pre-line; }
+.joinServerButton {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 8.5rem + 0.6rem);
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    transform: translateY(-50%);
+    color: var(--text-primary);
+    background-color: #3a3a3a;
+    border-bottom: 4px solid #262626;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+.joinServerButton svg { width: 1.4rem; height: 1.4rem; }
+.joinServerButton:hover, .joinServerButton:focus-visible { background-color: #4a4a4a; }
+.is-landing .joinServerButton { display: none; }
+@media (max-width: 900px) { .joinServerButton { display: none; } }
+.favTools { margin: 0 0 1rem; }
+.betaTag { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid var(--ui-select); border-radius: 3px; font-size: 0.65rem; letter-spacing: 0.06em; vertical-align: middle; color: var(--text-secondary); }
+#favouritesPanel .settingsHeading { margin: 1.25rem 0 0.6rem; }
+#favouritesPanel section:first-of-type .settingsHeading { margin-top: 0; }
+.pinnedList { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.pinnedPick { width: 100%; padding: 0.5rem 0.65rem; text-align: left; border: 1px solid #4a4a4a; color: var(--text-primary); }
+.pinnedPick:hover, .pinnedPick:focus-visible { background-color: var(--ui-hover); }
+.pinRow { margin-top: 0.75rem; }
+.installation .unpinButton::before { display: none; }
+.installation.pinnedServer .rowActions { margin-left: auto; }
+
+/* ---- Look and settings (js/look.js, PLAN-3.4): Setups, Shortcuts, Settings file, Reduce animations and the Light theme.
+   Kept together at the end: the Dark theme is the :root colours above, unchanged. */
+.setupButtons {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.setupButtons .smallButton:disabled,
+.keyButton:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.keysIntro {
+    margin: 0 0 0.25rem;
+}
+.keysStatus {
+    min-height: 1.2em;
+    margin: 0.6rem 0 0;
+}
+.keyButton {
+    min-width: 5.5rem;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.keyButton[aria-pressed="true"] {
+    color: #fff;
+    background-color: var(--play-green);
+    border-bottom-color: var(--play-green-dark);
+}
+.keyRow .textButton[hidden] {
+    display: none;
+}
+.filePartList {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0.9rem 0 0.2rem;
+}
+.filePart {
+    align-items: flex-start;
+    margin: 0;
+}
+.filePart > span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+.filePart input {
+    margin-top: 0.15rem;
+}
+.fileNever {
+    margin: 0.9rem 0 0;
+}
+.setupNameRow {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.4rem;
+}
+.setupNameInput {
+    padding: 0 0.7rem;
+}
+/* Tab disguise (testing only): the title box and the picked icon */
+.cloakTitleInput {
+    flex: none;
+    width: min(16rem, 100%);
+    height: 2.25rem;
+    padding: 0 0.7rem;
+}
+.cloakPreview {
+    align-self: center;
+    width: 20px;
+    height: 20px;
+    image-rendering: pixelated;
+}
+/* The Shortcuts menu (testing only, js/look.js keysMenuOpen): the list in the launcher's popup, wider and scrolling */
+.dialogPanel:has(.keysPanel) {
+    width: min(40rem, 100%);
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+}
+.keysPanel .settingRow:last-of-type {
+    border-bottom: 0;
+}
+@media (max-width: 760px) {
+    #setupsGroup .settingRow,
+    .keysPanel .keyRow,
+    #fileGroup .settingRow {
+        flex-wrap: wrap;
+        gap: 0.6rem 1.5rem;
+    }
+}
+
+/* Reduce animations in Settings: what the device's own "reduce motion" does (the rule above) */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+/* Light theme (Settings > Appearance; never with the Classic look, which keeps its own dark colours). The same tokens
+   with light values, then the few places that had a dark colour of their own. Pictures (the version art behind the Play
+   page, the game menu and overlay over a game) stay as they are. */
+html[data-theme="light"] {
+    --ui-sidebar: #ececec;
+    --ui-header: #e2e2e2;
+    --ui-main-dark: #f7f7f7;
+    --ui-footer: #ffffff;
+    --ui-hover: #d9d9d9;
+    --ui-active: #cbcbcb;
+    --ui-border: #c2c2c2;
+    --text-primary: #161616;
+    --text-secondary: #4d4d4d;
+    --discord-gray: #5f5f5f;
+    --ui-select: #2f6b1f;
+    --stone: #cfcfcf;
+    --stone-light: #ededed;
+    --stone-dark: #9a9a9a;
+    --muted-yellow: #7a5f00;
+    color-scheme: light;
+}
+html[data-theme="light"] :focus-visible,
+html[data-theme="light"] .smallButton.soonButton:focus-visible,
+html[data-theme="light"] .fileButton:focus-within,
+html[data-theme="light"] .segmented input:focus-visible + span,
+html[data-theme="light"] .hudChip:focus-within {
+    outline-color: #161616;
+}
+/* Over a game and in the toast, which stay dark */
+html[data-theme="light"] .gameOverlay :focus-visible,
+html[data-theme="light"] .toast :focus-visible {
+    outline-color: #fff;
+}
+html[data-theme="light"] .switch:not(:checked) {      /* on stays green */
+    background-color: #8c8c8c;
+}
+html[data-theme="light"] .smallButton,
+html[data-theme="light"] .fileButton {
+    border-bottom-color: #a3a3a3;
+}
+html[data-theme="light"] .settingSelect,
+html[data-theme="light"] .buildSwitch,
+html[data-theme="light"] .field select,
+html[data-theme="light"] .segmented,
+html[data-theme="light"] .hudItems em,
+html[data-theme="light"] .installation .creditsButton,
+html[data-theme="light"] .installation .shareButton,
+html[data-theme="light"] .installation .favButton,
+html[data-theme="light"] .siteSearchKey,
+html[data-theme="light"] .hudGroupChip,
+html[data-theme="light"] .hudChip,
+html[data-theme="light"] .pinnedPick {
+    border-color: #a3a3a3;
+}
+html[data-theme="light"] .installation .creditsButton:hover,
+html[data-theme="light"] .installation .creditsButton:focus-visible,
+html[data-theme="light"] .installation .shareButton:hover,
+html[data-theme="light"] .installation .shareButton:focus-visible {
+    border-color: #6f6f6f;
+}
+html[data-theme="light"] .searchInput,
+html[data-theme="light"] .siteSearchList,
+html[data-theme="light"] .dialogPanel,
+html[data-theme="light"] .testerNotice,
+html[data-theme="light"] .hudCard {
+    border-color: #bdbdbd;
+}
+html[data-theme="light"] .searchInput:hover {
+    border-color: #8a8a8a;
+}
+html[data-theme="light"] .searchInput::placeholder {
+    color: #6b6b6b;
+}
+html[data-theme="light"] .dialogPanel,
+html[data-theme="light"] .testerNotice,
+html[data-theme="light"] .profilePopover,
+html[data-theme="light"] .dropdownMenu,
+html[data-theme="light"] .siteSearchList {
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.18);
+}
+html[data-theme="light"] .creditName,
+html[data-theme="light"] .partnerName {
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.12);
+}
+html[data-theme="light"] .creditBadges li {
+    color: #234f17;
+    background-color: rgba(60, 133, 39, 0.12);
+    border-color: rgba(60, 133, 39, 0.55);
+}
+html[data-theme="light"] .creditEmail,
+html[data-theme="light"] .legalNotice a,
+html[data-theme="light"] .inlineLink {
+    color: #2b6a1b;
+}
+html[data-theme="light"] .dangerText,
+html[data-theme="light"] .settingHint.is-error {
+    color: #b3261e;
+}
+html[data-theme="light"] .dangerText:hover {
+    color: #8c1d18;
+}
+html[data-theme="light"] .versionText .touchTag[data-touch="tested"] {
+    color: #2b6a1b;
+}
+html[data-theme="light"] .versionText .touchTag[data-touch="controls"] {
+    color: #1d5a8c;
+}
+html[data-theme="light"] .versionText .modsTag {
+    color: #8a4a0c;
+}
+html[data-theme="light"] .installation .favButton[aria-pressed="true"],
+html[data-theme="light"] .installation .favButton:hover,
+html[data-theme="light"] .installation .favButton:focus-visible {
+    color: #8a6400;
+    border-color: #b8962e;
+}
+html[data-theme="light"] .mirrorTag:hover,
+html[data-theme="light"] .mirrorTag:focus-visible,
+html[data-theme="light"] .mirrorQ {
+    color: var(--text-primary);
+}
+html[data-theme="light"] .consentText {
+    color: #2e2e2e;
+}
+html[data-theme="light"] .joinServerButton {
+    background-color: var(--stone);
+    border-bottom-color: var(--stone-dark);
+}
+html[data-theme="light"] .joinServerButton:hover,
+html[data-theme="light"] .joinServerButton:focus-visible {
+    background-color: var(--ui-active);
+}
+html[data-theme="light"] .sidebarDiscord .discordIcon,
+html[data-theme="light"] .siteBannerIcon.is-discord {
+    color: #4752c4;
+}
+
+/* ---- Home (js/index.js showPage('home'), 2026-12-03): the page a plain visit opens on. The Play bar stays under it. */
+.mainPage.is-page.is-home {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.mainPage.is-page.is-home .gameSelection {
+    display: grid;
+}
+/* Under the logo and name (which let clicks through to it), so the Mirror tag keeps its own link and note */
+.homeBrandButton {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    cursor: pointer;
+}
+.sidebarBrand > img,
+.sidebarBrand .brandText {
+    pointer-events: none;
+}
+.sidebarBrand .mirrorTag {
+    pointer-events: auto;
+}
+.homeBrandButton:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+.homeBrandButton.selected::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background-color: var(--ui-select);
+}
+.homeLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.75rem 2.5rem;
+}
+/* A side column, kept free for later: only takes room once something is put in it */
+@media (min-width: 1400px) {
+    .homeLayout:has(.homeSide:not([hidden])) {
+        grid-template-columns: minmax(0, 1fr) 20rem;
+        max-width: 82rem;
+    }
+}
+.homeSide[hidden],
+.homeBottom[hidden] {
+    display: none;
+}
+.homeMain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    min-width: 0;
+}
+.homeBottom {
+    max-width: 60rem;
+    margin: 0 auto 2rem;
+}
+.homeHeading {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.homeSectionHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+}
+.homeSection[hidden] {
+    display: none;
+}
+/* the search: the title bar's results, in the page */
+.homeSearch {
+    position: relative;
+}
+.homeSearch .searchInput {
+    height: 3.25rem;
+    font-size: 1rem;
+    background-color: var(--ui-sidebar);
+}
+.homeSearchList {
+    left: 0;
+    right: 0;
+    width: auto;
+    z-index: 5;
+}
+/* your profile */
+.homeCard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    background-color: var(--ui-sidebar);
+    border: 1px solid #3a3a3a;
+}
+.homeProfileHead {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+}
+.homeProfileText {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+.homeProfileName {
+    margin: 0.15rem 0;
+    font-family: var(--font-mc);
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+}
+.homeProfileText .settingHint {
+    display: block;
+}
+.homeProfileTools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.homeProfileList {
+    display: flex;
+    gap: 0.3rem;
+}
+.homeProfileSwitch {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid #3a3a3a;
+    cursor: pointer;
+}
+.homeProfileSwitch:hover {
+    background-color: var(--ui-hover);
+}
+.homeProfileSwitch[aria-pressed="true"] {
+    border-color: var(--ui-select);
+    box-shadow: inset 0 0 0 1px var(--ui-select);
+}
+/* featured servers */
+.homeServerList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 0.75rem;
+}
+.homeServer {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    background-color: var(--ui-sidebar);
+    border: 1px solid #3a3a3a;
+    border-left: 4px solid var(--stone-light);
+}
+.homeServer.is-online {
+    border-left-color: var(--play-green);
+}
+.homeServer.is-offline {
+    border-left-color: #6b3030;
+}
+.homeServer[hidden] {
+    display: none;
+}
+.homeServer p {
+    margin: 0;
+}
+.homeServerMain {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+}
+.homeServerTop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+}
+.homeServerName {
+    margin-right: 0.2rem;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+}
+.homeTag {
+    display: inline-block;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid #4a4a4a;
+    border-radius: 3px;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+}
+.homeVersionTag {
+    border-color: var(--ui-select);
+    color: var(--text-primary);
+}
+.homeServerStatus {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+.homeDot {
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background-color: var(--stone-light);
+}
+.is-online .homeDot {
+    background-color: #5cc33a;
+}
+.is-offline .homeDot {
+    background-color: #c34a4a;
+}
+.homeServerAddr {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.homeServerText,
+.homeServerMotd {
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+}
+.homeServerMotd {
+    color: var(--muted-yellow);
+}
+.homeServerActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+.homeCopy {
+    height: 2.5rem;
+    padding: 0 0.9rem;
+    color: var(--text-secondary);
+    border: 1px solid #4a4a4a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.homeCopy:hover {
+    color: var(--text-primary);
+    background-color: var(--ui-hover);
+}
+.homeOnlineOnly {
+    margin-top: 0;
+}
+/* favourites, recently played and pinned servers (they had a page of their own until Home) */
+#homeFavourites .settingsHeading {
+    margin: 1.25rem 0 0.6rem;
+}
+/* "Join a server": a ?join= link, and how to make one */
+.joinLinkAsked {
+    margin: 0 0 0.9rem;
+    padding: 0.6rem 0.75rem;
+    border-left: 3px solid var(--muted-yellow);
+    background-color: var(--ui-sidebar);
+}
+.joinLinkHelp {
+    display: block;
+    margin-top: 0.9rem;
+}
+.joinLinkHelp code {
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
+}
+@media (max-width: 760px) {
+    .homeLayout {
+        padding: 1rem 1rem 1.75rem;
+        gap: 1.1rem;
+    }
+    .homeMain {
+        gap: 1.25rem;
+    }
+    .homeServerActions .smallPlayButton,
+    .homeCopy {
+        flex: 1 1 auto;
+    }
+    .homeProfileTools {
+        width: 100%;
+    }
+    .homeProfileTools .smallPlayButton {
+        margin-left: auto;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .homeSearchList {
+        animation: none;
+    }
+}
+
+/* Home in the Light theme: its cards and chips had dark borders of their own */
+html[data-theme="light"] .homeCard,
+html[data-theme="light"] .homeServer,
+html[data-theme="light"] .homeProfileSwitch {
+    border-color: #c2c2c2;
+}
+html[data-theme="light"] .homeServer.is-online {
+    border-left-color: var(--play-green);
+}
+html[data-theme="light"] .homeServer:not(.is-online):not(.is-offline) {
+    border-left-color: var(--stone-dark);
+}
+html[data-theme="light"] .homeServer.is-offline {
+    border-left-color: #b3261e;
+}
+html[data-theme="light"] .homeTag,
+html[data-theme="light"] .homeCopy {
+    border-color: #a3a3a3;
+}
+html[data-theme="light"] .homeVersionTag {
+    border-color: var(--ui-select);
+}
+html[data-theme="light"] .homeBrandButton:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* ---- The skin wardrobe (js/wardrobe.js): opened from the profile editor and Home's profile card, in the launcher popup */
+.wardrobeOpenRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+}
+.dialogPanel:has(.wardrobe) {
+    width: min(44rem, 100%);
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.wardrobe {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+.wardrobeAdd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+.wardrobeJava {
+    display: flex;
+    flex: 1 1 14rem;
+    gap: 0.4rem;
+}
+.wardrobeJava input,
+.wardrobeRename {
+    flex: 1;
+    min-width: 0;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    color: var(--text-primary);
+    background-color: var(--ui-main-dark);
+    border: 1px solid #4a4a4a;
+    border-radius: 0;
+    font: inherit;
+}
+.wardrobeRename {
+    width: 100%;
+}
+.wardrobeJava input:focus-visible,
+.wardrobeRename:focus-visible {
+    outline: 2px solid var(--play-green);
+    outline-offset: -2px;
+}
+.wardrobeStatus:empty {
+    display: none;
+}
+.wardrobeHeading {
+    margin: 0.6rem 0 0.4rem;
+    font-family: var(--font-mc);
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+.wardrobeList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 0.5rem;
+}
+.wardrobeItem {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-areas: "preview info" "preview actions";
+    gap: 0.25rem 0.75rem;
+    padding: 0.5rem;
+    background-color: var(--ui-sidebar);
+    border: 1px solid #3a3a3a;
+}
+.wardrobeItem.is-used {
+    border-color: var(--play-green);
+    box-shadow: inset 0 0 0 1px var(--play-green);
+}
+.wardrobePreview {
+    grid-area: preview;
+    width: 6.5rem;
+    height: auto;
+    aspect-ratio: 40 / 36;
+    background-color: var(--ui-hover);
+}
+.wardrobeInfo {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+.wardrobeName {
+    overflow: hidden;
+    font-family: var(--font-mc);
+    font-weight: 400;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.wardrobeUsing {
+    color: var(--play-green);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+.wardrobeUsing[hidden] {
+    display: none;
+}
+.wardrobeActions {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1rem 0.15rem;
+}
+.wardrobeActions .smallPlayButton {
+    min-width: 0;
+    height: 2rem;
+    padding: 0 0.8rem;
+    margin-right: 0.3rem;
+}
+.wardrobeActions .textButton {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.82rem;
+}
+.wardrobeActions .dangerText {
+    padding-left: 0.45rem;
+}
+/* Slim arms: a tick box look, ticked when pressed */
+.wardrobeArms::before {
+    content: "";
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.3rem;
+    vertical-align: -0.05rem;
+    border: 2px solid currentColor;
+}
+.wardrobeArms[aria-pressed="true"] {
+    color: var(--text-primary);
+}
+.wardrobeArms[aria-pressed="true"]::before {
+    background-color: var(--play-green);
+    border-color: var(--play-green);
+}
+.wardrobePresets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 0.35rem;
+}
+.wardrobePreset {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid #3a3a3a;
+    font-size: 0.8rem;
+    text-align: left;
+    cursor: pointer;
+}
+.wardrobePreset:hover {
+    background-color: var(--ui-hover);
+}
+.wardrobePreset[aria-pressed="true"] {
+    border-color: var(--play-green);
+    box-shadow: inset 0 0 0 1px var(--play-green);
+}
+.wardrobePreset img {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+}
+html[data-theme="light"] .wardrobeItem,
+html[data-theme="light"] .wardrobePreset {
+    border-color: var(--ui-border);
+}
+html[data-theme="light"] .wardrobeJava input,
+html[data-theme="light"] .wardrobeRename {
+    border-color: var(--ui-border);
+}
+html[data-theme="light"] .wardrobeUsing {
+    color: #2f6b1f;
+}
+@media (max-width: 480px) {
+    .wardrobeItem {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+    .wardrobePreview {
+        width: 4.5rem;
+    }
+}
+
+/* Home: the 30-day "Legal page changed" notice */
+.homeLegalNotice { gap: 0.6rem 1rem; margin-bottom: 1rem; border-left: 3px solid var(--ui-select); }
+.homeLegalText { flex: 1 1 14rem; margin: 0; }
+.homeLegalNotice[hidden] { display: none; }   /* .homeCard's display: flex would otherwise beat [hidden] */
+
+/* Home: "All clients by version" (the play Worker fills it), each client a link to its own page */
+.homeDirectory > summary { cursor: pointer; list-style-position: inside; }
+.homeDirectory > summary .homeHeading { display: inline; }
+.homeDirectory[open] > summary { margin-bottom: 0.75rem; }
+.seoDirectory { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem 1.5rem; }
+.seoDirectory h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+.seoDirectory ul { margin: 0; padding: 0; list-style: none; }
+.seoDirectory li { margin: 0.15rem 0; }
+.seoDirectory a { color: var(--text-primary); text-decoration: none; }
+.seoDirectory a:hover, .seoDirectory a:focus-visible { text-decoration: underline; }
+.seoDirectory li a { color: var(--text-secondary); }
+
+/* The Appearance tip: a card like the toast, bottom right above the Play bar, until closed */
+.lookTip {
+    position: fixed;
+    right: calc(1rem + var(--xl-ad-right, 0px));
+    bottom: 6rem;
+    z-index: 15;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: min(20rem, calc(100vw - 2rem - var(--xl-ad-right, 0px) - var(--xl-ad-left, 0px)));
+    padding: 0.75rem 0.6rem 0.8rem 0.9rem;
+    color: var(--text-primary);
+    background-color: #1f1f1f;
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 2px #5c5c5c, inset 0 0 0 4px #121212, 0 0.5rem 1.5rem rgba(0, 0, 0, 0.55);
+    animation: toastIn 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.lookTip[hidden], body.is-playing .lookTip { display: none; }
+.lookTipBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.lookTipBody .toastTitle, .lookTipBody .toastText { margin: 0; }
+.lookTipRow { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.85rem; }
+.lookTipRow[hidden] { display: none; }
+.lookTipRow .settingSelect { flex: none; width: 9.5rem; min-width: 0; }
+.lookTipNote { margin: 0; font-size: 0.75rem; color: var(--text-secondary); }
+.lookTipNote[hidden] { display: none; }
+.lookTipBody .smallPlayButton { align-self: flex-start; margin-top: 0.15rem; }
+/* Testing site: room for "New Look (recommended)" (and its translations) */
+.lookTip.lookTipWide { width: min(25rem, calc(100vw - 2rem - var(--xl-ad-right, 0px) - var(--xl-ad-left, 0px))); }
+.lookTipWide .lookTipRow .settingSelect { width: 15rem; max-width: 64vw; }
+.lookTipActions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.lookTipActions .inlineLink[hidden] { display: none; }
+.lookTip .siteNoticeClose { flex: none; }
+html[data-theme="light"] .lookTip { background-color: #f4f4f4; box-shadow: inset 0 0 0 2px #c6c6c6, inset 0 0 0 4px #ffffff, 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25); }
+html[data-theme="light"] .lookTip .toastTitle { color: #7a5200; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .lookTip { animation: none; } }
+html.reduce-motion .lookTip { animation: none; }
+
+/* Offline downloads (testing site only): the Download offline button at the top of a client's Details */
+.offlineDownload { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; margin: 0 0 1rem; }
+.offlineDownloadButton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.offlineDownloadNote { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+
+/* "★ Recommended: New Look" under the Look choice (the appearance tip and Settings › Appearance) */
+.lookRecommendedMark { display: block; margin: -0.2rem 0 0.4rem; font-size: 0.72rem; color: var(--text-secondary); }
+.lookRecommendedMark > span[aria-hidden] { color: #f5c542; }
+.settingHint.lookRecommendedMark { margin: 0.15rem 0 0; }
+
+/* ---- Testing site only (Preston, 2026-12-09; js/extras.js) ---- */
+/* Lite mode: no News/Featured, Popular, hero pictures or music controls; nothing animates */
+html.xl-lite #siteFeatured, html.xl-lite #featuredHint, html.xl-lite #homePopular, html.xl-lite #homeServers, html.xl-lite .musicControls, html.xl-lite .seasonLayer { display: none !important; }
+html.xl-lite .gameBg { background-image: none !important; }
+html.xl-lite *, html.xl-lite *::before, html.xl-lite *::after { transition: none !important; animation: none !important; backdrop-filter: none !important; }
+/* Seasonal touches: our own shapes drifting across the launcher (no clicks), never over a game */
+.seasonLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.seasonLayer span { position: absolute; top: -2rem; width: var(--size); height: var(--size); opacity: .45; animation: seasonFall linear infinite; will-change: transform; }
+.season-winter span { border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .6); }
+.season-spring span { border-radius: 70% 0 70% 0; background: #f6b6cf; }
+.season-autumn span { border-radius: 0 70% 0 70%; background: #d9822b; }
+body.is-playing .seasonLayer { display: none; }
+html.reduce-motion .seasonLayer { display: none; }
+@media (prefers-reduced-motion: reduce) { .seasonLayer { display: none; } }
+@keyframes seasonFall {
+    from { transform: translate3d(0, 0, 0) rotate(0deg); }
+    to { transform: translate3d(var(--drift), 105vh, 0) rotate(300deg); }
+}
+/* Tester tab */
+.testerInfo { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .9rem; margin: 0 0 .75rem; font-size: .85rem; }
+.testerInfo dt { opacity: .7; }
+.testerInfo dd { margin: 0; overflow-wrap: anywhere; }
+/* Find more servers (testing): cards like Featured servers, an icon, a line about the list and Open */
+.serverListCards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0.75rem; }
+.serverListCard { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 1rem; background-color: var(--ui-sidebar); border: 1px solid #3a3a3a; border-left: 4px solid var(--stone-light); }
+.serverListCard:has(.serverListBadge-eagler) { border-left-color: var(--play-green); }
+.serverListCard:has(.serverListBadge-java) { border-left-color: #4f7fbf; }
+.serverListBadge.serverListBadge-java { color: #7fa9e0; }
+.serverListBadge { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid #4a4a4a; background-color: rgba(0, 0, 0, 0.25); color: var(--text-primary); }
+.serverListBadge-eagler { color: var(--play-green); }
+/* Cards from the admin panel (js/index.js serverListCard): one class per icon; a card's own accent colour is set on it */
+.serverListCard:has(.serverListBadge-server-stack) { border-left-color: var(--play-green); }
+.serverListCard:has(.serverListBadge-globe) { border-left-color: #4f7fbf; }
+.serverListCard:has(.serverListBadge-star) { border-left-color: #d4a017; }
+.serverListCard:has(.serverListBadge-trophy) { border-left-color: #c27c0e; }
+.serverListBadge-server-stack { color: var(--play-green); }
+.serverListBadge.serverListBadge-globe { color: #7fa9e0; }
+.serverListBadge.serverListBadge-star { color: #f0c040; }
+.serverListBadge.serverListBadge-trophy { color: #e0a040; }
+.serverListIcon { width: 1.4rem; height: 1.4rem; }
+.serverListMain { flex: 1; min-width: 0; display: grid; gap: 0.25rem; }
+.serverListMain p { margin: 0; }
+.serverListDesc { color: var(--text-secondary); font-size: 0.85rem; }
+/* A link, not a button: its text is centred by hand */
+.serverListOpen, .serverListOpen:visited { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; text-decoration: none; white-space: nowrap; color: var(--text-primary); }
+html[data-theme="light"] .serverListCard { border-top-color: #c9c9c9; border-right-color: #c9c9c9; border-bottom-color: #c9c9c9; }
+html[data-theme="light"] .serverListBadge { border-color: #c9c9c9; }
+html[data-theme="light"] .serverListBadge { background-color: rgba(0, 0, 0, 0.05); }
+@media (max-width: 420px) { .serverListCard { flex-wrap: wrap; } .serverListOpen { margin-left: auto; } }
+/* Guide & FAQ: each common question is a small heading over its answer */
+.guideBody .guideQ { margin: 0.9rem 0 0.25rem; color: var(--text-primary); font-size: 0.9rem; }
+.guideBody .guideQ:first-child { margin-top: 0; }
+
+/* Tips (Development site, js/tips.js): a thin bar along the bottom of the card runs down over the 60 seconds before it
+   closes by itself; it stops while the card is pointed at or in use */
+.lookTip { overflow: hidden; }
+.tipTimer {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    height: 2px;
+    background-color: var(--text-secondary);
+    opacity: 0.6;
+    transform-origin: left center;
+    animation: tipTimer linear forwards;
+}
+@keyframes tipTimer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .tipTimer { display: none; } }
+html.reduce-motion .tipTimer { display: none; }
+.discordTip .toastTitle { color: #a5b4ff; }
+html[data-theme="light"] .discordTip .toastTitle { color: #3b45b5; }
+/* Stacked tips slide into place when one above or below them closes */
+.lookTip.tipCard { transition: bottom 0.25s cubic-bezier(0.2, 0.8, 0.25, 1); }
+@media (prefers-reduced-motion: reduce) { .lookTip.tipCard { transition: none; } }
+html.reduce-motion .lookTip.tipCard { transition: none; }
+.lookTip.discordTip { width: min(25rem, calc(100vw - 2rem - var(--xl-ad-right, 0px) - var(--xl-ad-left, 0px))); }      /* lines up with the Appearance tip */
+/* Development site: the panel's notifications in the tip stack (js/tips.js), bottom right below the tips, the same width;
+   their own look (level colour, icon, timer). Above a running game like before, so z-index as the old top-right box */
+.siteNotice.tipStackNotice {
+    position: fixed;
+    right: calc(1rem + var(--xl-ad-right, 0px));
+    bottom: 6rem;
+    z-index: 50;
+    width: min(25rem, calc(100vw - 2rem - var(--xl-ad-right, 0px) - var(--xl-ad-left, 0px)));
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+    transition: bottom 0.25s cubic-bezier(0.2, 0.8, 0.25, 1);
+    animation: toastIn 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.siteNotice.tipStackNotice[hidden] { display: none; }
+.tipStackNotice .noticeNever { display: block; margin-top: 0.35rem; font-size: 0.75rem; }
+@media (prefers-reduced-motion: reduce) { .siteNotice.tipStackNotice { transition: none; animation: none; } }
+html.reduce-motion .siteNotice.tipStackNotice { transition: none; animation: none; }
+
+/* Servers page (Development site only): EaglerList's server list. It reports its height, so it has no scrollbar of its own */
+.eaglerlistFrame { display: block; width: 100%; height: 640px; border: 0; border-radius: 8px; background: transparent; color-scheme: normal; margin-top: 10px; }
+.eaglerlistFrame[hidden] { display: none; }
+.serversActions { margin: 6px 0 0; }
+/* The list couldn't load (EaglerList hasn't allowed this address yet, or it's down): a plain notice with a real button */
+.serversFailed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; padding: 12px 14px; background-color: var(--ui-sidebar); border: 1px solid var(--ui-hover); }
+.serversFailed a.smallButton,
+.serversFailed a.smallButton:visited { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text-primary, #fff); text-decoration: none; }
+.serversFailed a.smallButton:hover,
+.serversFailed a.smallButton:focus-visible { text-decoration: none; }
+.serversFailed[hidden] { display: none; }
+
+/* Partners on the Credits page (admin panel, a credits section with the Partners layout). Full-size cards like the people
+   cards for now (Preston, 2026-12-16: "make it a full sized block for now"); two to a row was repeat(2, minmax(0, 1fr)) with
+   smaller sizes */
+.partnerGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+.partnerCard {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: 1.25rem;
+    background-color: var(--ui-sidebar);
+    border: 1px solid var(--ui-hover);
+}
+.partnerIcon {
+    flex: none;
+    width: 6rem;
+    height: 6rem;
+    object-fit: contain;
+    background-color: var(--ui-hover);
+}
+img.partnerIcon {
+    background-color: transparent;
+}
+.partnerText {
+    min-width: 0;
+}
+.partnerName {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-mc);
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+    overflow-wrap: anywhere;
+}
+.partnerName a {
+    color: inherit;
+    text-decoration: none;
+}
+.partnerName a:hover,
+.partnerName a:focus-visible {
+    text-decoration: underline;
+}
+.partnerBadges {
+    margin-bottom: 0.3rem;
+}
+.partnerOwner {
+    color: var(--text-secondary);
+}
+/* A long contact (a Discord invite link) wraps inside the card instead of running past it */
+.partnerContact {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.partnerContact span,
+.partnerContact a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.partnerContact a {
+    color: inherit;
+}
+.partnerContact a:hover,
+.partnerContact a:focus-visible {
+    color: var(--text-primary);
+}
+@media (max-width: 640px) {
+    .partnerGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Numbered steps in a Guide section (Play offline, 2026-12-16) */
+.guideBody ol {
+    margin: 0.5rem 0 0.75rem;
+    padding-left: 1.5rem;
+    list-style: decimal;
+}
+.guideBody ol li {
+    margin: 0.25rem 0;
+    padding-left: 0.2rem;
+}
+.guideBody ol li::marker {
+    color: #7fc66a;
+    font-weight: 700;
+}
+
+/* Ranked page (Development site only): Eaglercraft Ranked's two clients, as cards like Find more servers with a Play button */
+.rankedCards { margin-top: 10px; }
+.rankedCard .smallPlayButton { flex: none; margin: 0; }
+.rankedVisit { margin-top: 14px; }
+@media (max-width: 420px) { .rankedCard .smallPlayButton { margin-left: auto; } }
+
+/* Ranked page (Development only, 2026-12-16): our partner Eaglercraft Ranked's logo, crowns and orange accents */
+.rankedHero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 22px 18px 18px; margin-bottom: 6px;
+    border-radius: 14px; border: 1px solid rgba(240, 150, 40, 0.35);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(240, 150, 40, 0.22), rgba(240, 150, 40, 0) 70%), rgba(255, 255, 255, 0.03); }
+.rankedLogo { width: min(360px, 80%); height: auto; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45)); }
+.rankedHint { margin: 0; max-width: 46ch; opacity: 0.9; line-height: 1.5; }
+.rankedCard { border-left-color: #f0962a; background-image: linear-gradient(90deg, rgba(240, 150, 40, 0.10), rgba(240, 150, 40, 0) 55%); }
+.rankedBadge { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px;
+    background: rgba(240, 150, 40, 0.14); border: 1px solid rgba(240, 150, 40, 0.35); }
+.rankedCrown { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
+.rankedCard .smallPlayButton { background: linear-gradient(180deg, #f7a83c, #d9791a); border-color: #b8640f; color: #1c1206; font-weight: 800; }
+.rankedCard .smallPlayButton:hover, .rankedCard .smallPlayButton:focus-visible { filter: brightness(1.08); }
+.rankedFoot { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 4px; }
+.rankedHelp { position: relative; display: inline-flex; }
+.rankedHelpButton { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: help;
+    font: 700 0.85rem/1 inherit; color: inherit; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.3); }
+.rankedHelpButton:hover, .rankedHelpButton:focus-visible { border-color: #f0962a; color: #f7a83c; }
+.rankedTip { position: absolute; bottom: calc(100% + 10px); right: -8px; width: min(300px, 80vw); padding: 10px 12px; border-radius: 10px;
+    background: #1d1f24; border: 1px solid rgba(240, 150, 40, 0.45); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    font-size: 0.85rem; line-height: 1.45; text-align: left; z-index: 20; opacity: 0; visibility: hidden; transform: translateY(4px);
+    transition: opacity 0.15s, transform 0.15s, visibility 0.15s; pointer-events: none; }
+.rankedHelp:hover .rankedTip, .rankedHelpButton:focus-visible + .rankedTip, .rankedHelp.is-open .rankedTip { opacity: 1; visibility: visible; transform: none; }
+.visuallyHidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.rankedFoot { flex-wrap: wrap; gap: 12px 14px; }
+.rankedDiscord { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; background: #5865f2; color: #fff;
+    font-weight: 700; text-decoration: none; border: 1px solid #4752c4; }
+.rankedDiscord:hover, .rankedDiscord:focus-visible { background: #6b77f5; }
+
+/* Servers and Ranked pinned under the logo (Development only) */
+.sidebarPinned { flex: none; border-bottom: 1px solid var(--ui-border); padding-bottom: 0.25rem; margin-bottom: 0.25rem; }
+.sidebarPinned[hidden] { display: none; }
+.sidebarPinned .sidebarOption { min-height: 3rem; }
+.sidebarPinned .sidebarOption img { width: 1.75rem; height: 1.75rem; }
+/* Servers page: EaglerList's list gets a wider column than the other pages (80rem, Preston 2026-12-16: "a good amount of
+   space, not a weird ratio"); wider than that stretches their server banners */
+#serversPanel .installationsInner { max-width: 80rem; }
+.serversActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.serversActions .smallButton { margin: 0; }
+.serversActions .rankedDiscord { padding: 6px 12px; }
+.serversMirrorLinks { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.serversMirrorLinks a.smallButton[hidden] { display: none; }

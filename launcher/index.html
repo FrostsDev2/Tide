@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Every relative address (css/, js/, assets/, config.js, sw.js, fetches) is from the site's root, also when the page is opened
+         at its own address like /credits or /s/<id> (config.js PAGE_PATHS, the Development site first). The launcher is always
+         served at the root of its host, so on the main site (one address, /) this changes nothing. -->
+    <base href="./">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Launcher</title>
+    <meta name="description" content="Play Eaglercraft clients in your browser with Minecraft Launcher. Pick a version and play.">
+    <!-- Out of search by default. The play Worker removes it only where search indexing is on (SEARCH_INDEXING, main site); the testing site and mirrors keep it. -->
+    
+    <!-- Inline, so the tab icon never needs its own request (on a site behind Cloudflare Access, that request can be refused) -->
+    <meta name="agent:endpoint" content="https://launcher.eaglercraft.win/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link rel="icon" id="pageIcon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAARr0lEQVR42u1aW2wUdduf887u7Oyx2+2JniktLaUtrVi1bxGMSIlEYzRGSYhGhQuPMV5gNNELTLgxRi8aRW70ygsvTNQYLgQiEERIDYVYEMvStKXb7WF3ZmfnPPNe/PL+v03Lobzfd/GZOBeb6e505jn+nt/zPEP7vk/9nQ+G+psf/yjwjwL/vxS4JSSsHSf+C0Th/peC0jSNPz3PYxjG932apj3Po2ka57iGXI8vyX/hhPy04rb/lwrg7ng2eRI+ITqE9jzP933XdSFEuUoMw7iu6/s+wzBEAYqiOI4j9yx/CtFwhVtW6Mbck8k9z4NwkJIY23EchmEsy/J933EclmXxK8SFVsTeuAnuA60cx8E1RGjXdT3PW0tQ3UUB7z8HMYzjOBRFaZrm+36hUKAoqlgs0jStqirHcaZpchynKAo+XddVVRXSu67LMIxt26Zpappm27ZlWZqmQVZiDtd1iSHWogB9uytWRDNsSVGUaZqO45im6bpuNBo1TVMURU3TJElSVVWSpGKxGAgEHMcRRdG2bZZly9PANE3oHAgEOI4LhUIQOhAIkGexLOv7Psdx5Lw8bFaE0J0UIN4kynAcp+s6wzDLy8uFQiEYDKbT6aWlJZqmOY6TJMm2bUEQdF0XBIGci6JI0zRsbxiGqqqxWIymadwqHo9DSUmSKIpyHMd1XcgdCAQsy+J5Hra7txyA04ntHcehaVrTNMdxbNvmeV6WZYZhDMNIJpO2bRuGUSwWeZ53HCcYDNq2HQqFfN+XJMl1XV3XXdeNx+MMwzQ2NnqeNzMzo2laNBr1PG9+fj4UCnEch9xgWdayLJZlDcPgeR6euTcUIhFfnqOO4/A8b9u2ruvXrl0zTdPzvIaGhlgsFg6HNU0TRdH3fdu2fd8XRRHZbFlWIBCABLZtMwwzNzf35Zdfuq67a9cux3HS6XQsFsPFCAcYyLIsjuPKIeGW8HrbECIgALgolUqBQKBUKsVisU8//fTgwYORSMSyLFEUP/744x07doyPjzc0NNTW1s7Pz1dXVxcKhUgkYpqmIAiGYei6btt2dXX1kSNH3n33XY7jGIZhGGb//v19fX1btmyJxWJIGNM0kQ/hcNgwjEAgYNs2kkoQBIKwd68DqE1QgLi1VCpFIpFQKGSapqIoLMuqqnrx4kXTNFtbWwVB0DStpqZmaWkpGAwWCgV4JhQKFYtFWZY5jstms4qiBINBQOepU6eWlpZ6e3uRx7Zth8NhlmV1XS8Wi4IgmKYZDAY9z2NZdrX0d1EAwEdcQdM0bJDNZoHfruvyPH/48OGmpqZffvkll8t5nqfrOqSXZZlkPLxn2zYqGqTnef748eOXLl168803LcuyLMtxHF3XY7EYAg8X67oOsLplJjB3yAHUUZZlHcdBLCIoZ2Zm4ByUCIqikBvt7e2CIEQiEcdxJEnSdZ3neTzetu35+XlgaLlF2tvbR0ZGQqEQcIyiqEAgsLy8DOCCAAzDmKaJ87UmMclgPAwlkzy4ubm5paVlcXFR13WaptPpdENDg67rlmWFw2GGYQRBAKTgHBgaDoc9z0smk9XV1aqqOo5TV1e3b9++kZERYuxgMMiyrCiKPM8DADmOA5gCatdayEjtRNyDvbAsGwgEDMMolUrnz59//fXXp6amKIoaHR3dtWuXoih1dXVQ3jAMQRBc1xUEwbIsoK2madlslmXZXC53+PDhM2fODA8PHz16NB6Pk9gAfKGiUxQVCoUIcbrnSkwYi+M4iBaKopBJpmnOz8/Pzs5KkqQoSltbG8/zPM/H43HDMEzTJNYiJ77v5/N5WZbBMjKZjKZpwWCwo6OD53m4C4nBcZwoiqhoDMMEAgHCCG+pCXdXwgxXgBqgMIO9dHZ2wkJI3Gg0StO0JEnQARnv+z5KqeM4oVCIZVlI09raChiFfxCuPM8vLi56nldVVQXglmWZBDARaU1UAkJ7ngfzI5YA3nAOAM51XTAWEr4gMwhxwJ/v+4Zh4CdwIVRoJAbP84Qy6rquqmqxWLQsq6OjA4+TJAn44TgOiPc90GnUYFVVFUUhUYRaC8ngAVEUSa3AJ8/zyBmSiOChMzMzCAnEoSiKgiBAAUVRPv/8871797733nvFYhG+KpVKILPFYhH19O4wWu4m0B6QsDNnzkxMTBQKBZqmAdiEweMalmWvXLlimmYmk4EVZ2dni8WiaZrFYvHy5cuapiUSCcQDDtd1s9lsPp/PZDKHDh2KxWJ//PFHIBC4efMm+DayOZ/PE/C9ew6QngNHKBQ6fvz4kSNHfvvtt8bGxng8/sUXX9TV1amqGolEQLYMwwgGg2AZNE3Lsgwyh3rMsqwgCNFodHl5Wdf1TCYzOjq6f//+gYEBWZaRLZcvX/7pp5+OHj0KxUA/QeMCgYCu64RsrymJ4XdUb9/3u7q63nrrrVdffRWG//DDD+vr68+ePdvd3X3jxo2tW7eeOXNm9+7d33777fDw8F9//VVfXz8+Pr59+/axsbGNGzd+9913W7duzWazU1NT0Wj05s2bZ8+eNU1TlmVZlkEQ5+fnVVXF4xKJBB5dLBZDoRDoFgjSrXtlf9VB2iJN0zRNO3fu3NmzZ4eGhtCCkH+UZbmxsbGrq+vFF19MpVIrbltXV3fgwIHe3t7VBgJKrjQkxwWDQYqiHnvssWPHji0uLhYKhXw+r6pqLpfTNE3XddKalh/MLXOXIJdhGC0tLeFwuLGxEaDGsmwwGBQEYcOGDdD29OnTuVwuEAjwPI9iJ4ri9PT00aNHx8bGQEB4ng8Gg4gNwzAYhoEtUEA4joNwPM8PDQ3V1taic+I4zrKsUCiEol4+tiAH+8EHH9yBirIsC2bb1tZ24cIFYHM+nxdFsbW1dXBw0DTNiYkJtLCkieN5vqWlZc+ePQMDA/X19fv27XNd988//yTDCzyiqalJVVXSNsXj8U8++aS9vV3TtMrKStJFoLqRMrpWGAVOA15UVa2vr6+trY1Go9XV1TBVf39/bW3tAw88gFAun/MIgiDLcjKZbGpqGhwcfPLJJzds2BCJRFY8vru7G6iK/2VZ9vr166FQKJlMAkNd1wWNs227fBJzdw8AHKG6YRihUOjmzZs9PT2CIIyNjVEUtWHDhl9//fXKlSu2beOzfCYF7qkoysLCwqVLlwA+oVAI3InokE6np6enifKSJP3rX/9qbW1NpVLFYjEej9u2LYoiZgVoa+6hoUFVAklUFEWSpJqamnXr1o2NjYVCodnZWUhjmmZFRYWqqiRGEXstLS2O45w6daqjo+Obb75RFKVUKrEsC1UhxMmTJxGi0AqBzvO8pmlVVVV4qGVZlZWVpVKJZMKaQogMBsEU4FNQ3C1btkxOTk5NTQHgM5nM1NQUkpJlWbA3hmEmJycvX75smub58+cvXbrk+35/f7/jOOFwOBaLIbNJEwyZgsHgxYsXM5lMbW2toijpdNr3/UgkAlSF/qsHdbfNATwAlLhUKmEElEqlqqur29vb4UpS3tFwkrxHHhOaBK0KhQK+QRYR5CGRrev6+Pj49PQ0RVGxWKxYLEqSRCY6YFar6/GdxirwgOd5siyjS8rlck888cSmTZsAO2CpsMrevXs7Ojra2toikUgwGAQbJYCGguU4TltbWyqVampqIoOG/xGFYV555ZXBwUHP8wzDkCTJNE1SlRE/twj128Eo8hh2XVhYSCQShUIhkUjYtj0xMXH+/PlYLBYIBJBqNTU1o6OjrusahmEYRltbm+d5XV1dmUwGUa6q6o0bNzAUeuedd2pqampqai5evAhghWSxWOzZZ5+FYqlUSlEUVB7DMKAeCOKakpjMZUFF4vF4oVCIxWK5XC4ej99///3bt2+HrOvXr//+++8ZholEItFodGJiYnJycnJy0nGc2dlZEmZwpuM4sVjs4Ycf5jhufHycxAOepSjKkSNHXn755XXr1pVKpXA4XCwWMV9CVw3uvdYQgg7g4qVSKZVK5fP5+vp6wzA6Ozu7urrKoxz409PT09fX193d3d3dPTQ0xHEcajDMhosffPBBiqIikcjjjz++bt26aDRKgMVxnIWFhevXr09PT4fD4eXlZZ7nMe2zLIsE5FoVADyDykciEUVREolENpuNRqNXr17t7++fmpo6ceLE119/vbCwYNt2Lpdrb28fGBjYtGnTnj17KioqLMsisA3jVVZWoghu3rx5cHDwq6++amlpgZ9hr3Pnzq1bt66pqUnX9VQqhRxAs7Y6Z+6kABkUk2G6JEn5fD6ZTBYKha1bt4Izkq4lGAxyHJdKpUZGRt5+++3h4eH6+nrHcbq7u1966SWMHFmW3blz58DAAAapDMP09vaOjo4eOnQIvyLYfvzxxx9++EGWZdAq13XRMMGBa1WADGQwFIlEIkDS5eVlSZLwSXZK6DDR0LS0tCSTyfXr1z/66KNkSk6WHZs3b04mk4DddDqt63p3d/cjjzxCwoNhGE3TisUiSqRlWZIkFQoFMh5d7YTbDrbQgGI0gGGbZVmRSETX9crKynA4TEZ38JhhGM3NzfPz80AqJN/09PTJkyexUnBdd9u2bb29vWivS6WSIAhzc3NXrlypra2FZBzHCYKA/ljTNDh/xYZhTQqQtQBsI8syhlYo7/l8vq6u7v333//ss89QBxiG2bhx4+zsbEVFxdzcXENDQ6lU2rdvX3d39++//05R1MDAwM6dOy3LwmoDUed5XnV19ebNm9evXx8Oh9GsLiwsQOJ4PA6ChDxcseZY02iRxAAYteM4yWSSpulYLKaq6t69e5PJJAgfZvwNDQ2O41RXVy8tLaVSKZA/3E2WZYwqZFmG3xDc+XyeYZg9e/bU1NSIorhjx47+/v6+vr5gMKgoCrIF9ycjgrV6oHythCiiaRrRubCwEIlErl27VlNTQzqBRCKRy+U4jpuZmZEkCUkCDKBp+sKFC2A7pVKJoijSoITD4UAgkMvlFhYWOI574403nn/++ebm5kKhACKE9poMNu+hDgCeIQGsheeBEU1PTzc3N//88889PT0tLS22bWez2XQ6rWlaY2Pj3NxcOp3etm0bRlQ0TSeTScQh+kkMHn3fN01zZmZmampqaGjooYceamlpqaurs20bkYPcDYVC5RPbe9hSgoeRATXDMMVikWGYxcXFysrKq1evPvPMMwDT3t7ecDiczWYFQZiZmcGMMZ1O9/X1Idc7OztfeOEFaAhSDZAQBCGdTofD4aeffvrgwYM1NTVkeockISBWPpy7h0U38oksOERRtCwrnU5nMpmGhoavvvrqvvvuO3bs2NjY2OLiYltbG6J/eXk5Eom4rgvw3b59+7Zt20ZGRrDwQ3kirVYqlfroo4+AxRjjYbiCaY1lWaCG5cm5piQu1wGkAFNvxEBFRYWiKD09PadPn0ZnU1VVtbS0hBYkmUyCgwQCAdM0n3rqqeeee65QKEBifC9JkiiKsizzPK+qKqgy/gtWgwdQy0jwrDWE4DKyU0C/IggCShtG+IlE4sSJE52dncPDw4lEYnl5OZFIoP/M5/NYjaVSqaGhod27dxO+gJDAxIHneUEQRFHET2RsDPpZKpUwGyZd23/zrgTReLUTFxcXDxw4UCgUstksGr9sNhuLxQqFQjwez+VyaIJPnTo1Pj7e2dnpOA62YDRNw40Ia0JyUFKwpAFggIEilm43YefW+OYL2T/jdoqiIB8kSYrFYlVVVfl8HlNUdD9Y3Hd2dr722mu1tbWyLJOKgYpL7g8DA5QICcATCZO75WD97huaFYZ3HAcsgGw/yTha0zRsVCGZKIog9GQ3hSH2Laspxh9kIAvcKwfA8jdX1ronXv0lvoGdytfOEM4wDNIDYf5Bpqv4E5lzS8K7ojPGT7B6+Qzidosmeu3vWJXrQFaA6LMQvrAW2bkTSks2I+XDqfJeuXyDiBMCIaQPvp0C3J1zd/XSgP7PQV4cwgyCGAwMnBBV6HM7CVDOyiOEvJ5yV9vfZcl352kFmUaVcydyXv7KGc5XDxTK38Yqfz/tXo97U4A8dcW7breD2juLVe7Y1WKsUR/6n1eP/1HgHwX+3se/AQ8HzOCiKHjbAAAAAElFTkSuQmCC" type="image/png">
+    <link rel="apple-touch-icon" href="./assets/icons/icon-180.png">
+    <!-- The page font starts loading with the stylesheet, not after it (less text shifting on first paint), and the
+         connection for Home's player head (mc-heads.net, already on the Legal page) is opened early -->
+    <link rel="preload" href="./assets/fonts/noto-sans/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://mc-heads.net">
+    <link rel="stylesheet" href="./css/style.css?v=7ed2f921e63b">
+    <script src="./config.js"></script>
+    <script src="./js/boot.js?v=7ed2f921e63b"></script>
+    <script src="./js/brand.js?v=7ed2f921e63b"></script>
+    <script>
+        // Lite mode, testing site only (js/extras.js): the class goes on before the page draws, so nothing heavy is asked for
+        (function () {
+            try {
+                if (window.XL_CONFIG && XL_CONFIG.SITE_ROLE === 'testing' && (JSON.parse(localStorage.getItem('xl-settings')) || {}).lite === true)
+                    document.documentElement.classList.add('xl-lite');
+            } catch (e) { /* nothing saved: off */ }
+        })();
+    </script>
+    <script src="./js/i18n.js?v=7ed2f921e63b"></script>
+    <script>
+        // Minecraft Launcher always uses the Classic look.
+        (function () {
+            document.documentElement.classList.add('look-classic');
+            var css = document.createElement('link');
+            css.rel = 'stylesheet';
+            css.id = 'classicFont';
+            css.href = './fonts-cdnfonts/css/minecraft-4.css';
+            document.head.appendChild(css);
+        })();
+    </script>
+    <script>
+        // Minecraft Launcher keeps its Classic dark colours. Only Reduce animations is read.
+        (function () {
+            var root = document.documentElement, motion = null;
+            try { motion = localStorage.getItem('xl-motion'); } catch (e) { /* storage blocked */ }
+            root.setAttribute('data-theme', 'dark');
+            if (motion === 'reduce') root.classList.add('reduce-motion');
+        })();
+    </script>
+    <script>
+        // Installable launcher (manifest + shell-only service worker), only with config.js PWA: true. Off (the
+        // default): no manifest, no worker, and one this site registered before is removed with its cache.
+        (function () {
+            var on = !!(window.XL_CONFIG && window.XL_CONFIG.PWA === true);
+            if (on) {
+                var link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = './assets/manifest.webmanifest';
+                // with cookies: a manifest is fetched without them otherwise, and a site behind Cloudflare Access
+                // (alpha) would answer with its sign-in page instead
+                link.crossOrigin = 'use-credentials';
+                document.head.appendChild(link);
+            }
+            if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+            var sw = new URL('./sw.js', document.baseURI).href;   // the root's, whatever page is open
+            window.addEventListener('load', function () {
+                if (on) {
+                    navigator.serviceWorker.register(sw, { scope: './' }).catch(function () { /* the launcher works without it */ });
+                    return;
+                }
+                // Only a page a worker still controls has one (and its cache) to remove: nothing to look up otherwise
+                if (!navigator.serviceWorker.controller) return;
+                navigator.serviceWorker.getRegistrations().then(function (list) {
+                    list.forEach(function (r) {
+                        var w = r.active || r.waiting || r.installing;
+                        if (w && w.scriptURL === sw) r.unregister();
+                    });
+                }).catch(function () { /* nothing to remove */ });
+                if (window.caches) caches.keys().then(function (keys) {
+                    keys.forEach(function (k) { if (k.indexOf('xl-shell-') === 0) caches.delete(k); });
+                }).catch(function () { /* nothing to remove */ });
+            });
+        })();
+    </script>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Minecraft Launcher">
+    <meta property="og:title" content="Minecraft Launcher">
+    <meta property="og:description" content="Play Eaglercraft clients in your browser with Minecraft Launcher. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.">
+    <meta property="og:image" content="https://launcher.eaglercraft.win/assets/eagler.jpeg">
+    <meta property="og:image:alt" content="Minecraft Launcher icon">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#1e1e1e">
+    
+</head>
+
+<body>
+    <div id="modalBackdrop" class="modalBackdrop" hidden></div>
+    <div id="siteNotices" class="siteNotices" role="region" aria-label="Notifications" data-i18n-attr="aria-label:site.notifications" aria-live="polite" hidden></div>
+    <div id="gameOverlay" class="gameOverlay" hidden>
+        <div id="gameFrameHolder" class="gameFrameHolder"></div>
+        <p class="rotateHint" data-i18n="game.rotate">Turn your phone sideways to play.</p>
+        <div class="gameMenu" id="gameMenu">
+            <button type="button" class="gameMenuToggle" id="gameMenuToggle" aria-label="Game menu" data-i18n-attr="aria-label:game.menu" aria-expanded="false" aria-controls="gameMenuItems" aria-keyshortcuts="Alt+M">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="gameMenuItems" id="gameMenuItems">
+                <button type="button" id="gameBack" data-i18n="game.back">Back to launcher</button>
+                <button type="button" id="gameFullscreen" data-i18n="game.fullscreen">Fullscreen</button>
+                <button type="button" id="gameNewTab" data-i18n="game.newTab">Open in a new tab</button>
+                <p class="gameMenuNote" data-i18n="game.menuKey">Alt+M opens this menu from the game.</p>
+                <div class="gameMenuSection hudControls">
+                    <p class="gameMenuHeading" data-i18n="hud.heading">In-game overlay</p>
+                    <label class="gameMenuCheck"><input type="checkbox" data-hud="on"> <span data-i18n="hud.show">Show overlay</span></label>
+                    <div class="hudPicker" data-hud-picker="compact"></div>
+                    <p class="gameMenuNote hudNoPosition" data-i18n="hud.noPosition" hidden>Coordinates, facing and speed can't be read in this version.</p>
+                    <p class="gameMenuNote hudNoPing" data-i18n="hud.noPing" hidden>Ping can't be read in this version (1.8 servers only).</p>
+                    <div class="gameMenuRow gameMenuModes" role="group" aria-label="Layout" data-i18n-attr="aria-label:hud.layout">
+                        <button type="button" data-hud="mode" data-value="preset" title="All in one box in a corner" data-i18n="hud.mode.preset" data-i18n-attr="title:hud.mode.preset.title">Corners</button>
+                        <button type="button" data-hud="mode" data-value="free" title="Drag each readout anywhere" data-i18n="hud.mode.free" data-i18n-attr="title:hud.mode.free.title">Free</button>
+                        <button type="button" data-hud="mode" data-value="grid" title="Drag, lining up on a grid" data-i18n="hud.mode.grid" data-i18n-attr="title:hud.mode.grid.title">Grid</button>
+                        <button type="button" data-hud="mode" data-value="snap" title="Drag, sticking to edges and each other" data-i18n="hud.mode.snap" data-i18n-attr="title:hud.mode.snap.title">Snap</button>
+                    </div>
+                    <div class="gameMenuRow hudGridOnly" hidden>
+                        <span data-i18n="hud.grid">Grid</span>
+                        <button type="button" data-hud="grid" data-value="s" aria-label="Small grid" data-i18n-attr="aria-label:hud.grid.s">S</button>
+                        <button type="button" data-hud="grid" data-value="m" aria-label="Medium grid" data-i18n-attr="aria-label:hud.grid.m">M</button>
+                        <button type="button" data-hud="grid" data-value="l" aria-label="Large grid" data-i18n-attr="aria-label:hud.grid.l">L</button>
+                    </div>
+                    <div class="gameMenuRow gameMenuActions">
+                        <button type="button" class="hudEditLayout" data-i18n="hud.editLayout">Edit layout</button>
+                        <button type="button" class="hudResetLayout" data-i18n="hud.resetLayout">Reset layout</button>
+                    </div>
+                    <div class="gameMenuRow">
+                        <span class="hudCornerLabel">Corner</span>
+                        <button type="button" data-hud="pos" data-value="tl" aria-label="Top left" data-i18n-attr="aria-label:hud.pos.tl">&#8598;</button>
+                        <button type="button" data-hud="pos" data-value="tr" aria-label="Top right" data-i18n-attr="aria-label:hud.pos.tr">&#8599;</button>
+                        <button type="button" data-hud="pos" data-value="bl" aria-label="Bottom left" data-i18n-attr="aria-label:hud.pos.bl">&#8601;</button>
+                        <button type="button" data-hud="pos" data-value="br" aria-label="Bottom right" data-i18n-attr="aria-label:hud.pos.br">&#8600;</button>
+                    </div>
+                    <div class="gameMenuRow">
+                        <span data-i18n="hud.size">Size</span>
+                        <button type="button" data-hud="size" data-value="s" aria-label="Small" data-i18n-attr="aria-label:hud.size.s">S</button>
+                        <button type="button" data-hud="size" data-value="m" aria-label="Normal" data-i18n-attr="aria-label:hud.size.m">M</button>
+                        <button type="button" data-hud="size" data-value="l" aria-label="Large" data-i18n-attr="aria-label:hud.size.l">L</button>
+                    </div>
+                    <label class="gameMenuRow">
+                        <span data-i18n="hud.background">Background</span>
+                        <input type="range" class="hudRange" data-hud="bg" min="0" max="100" step="10" aria-label="Background opacity" data-i18n-attr="aria-label:hud.backgroundOpacity">
+                        <span class="hudBgValue"></span>
+                    </label>
+                    <p class="gameMenuNote" data-i18n="hud.alsoInSettings">Also in Settings, under In-game overlay.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Testing site only: the Shortcuts menu's list (js/look.js keysOpen shows it in the popup, then puts it back here) -->
+    <div id="keysPanel" class="keysPanel" hidden>
+        <p class="settingHint keysIntro" data-i18n="keys.intro">Press a shortcut's button, then the new keys: Alt or Alt+Shift with a letter or number. They work on this page and in every game you start from here, also in its own tab. A change reaches a game the next time you start it.</p>
+        <div id="keysList"></div>
+        <div class="settingRow openRow">
+            <span>
+                <strong data-i18n="keys.resetAll">Reset all shortcuts</strong>
+                <span class="settingHint" data-i18n="keys.resetAll.hint">Back to / and Ctrl+K for search, Alt+M for the game menu and Alt+H for the overlay.</span>
+            </span>
+            <span class="openButtons"><button type="button" class="smallButton" id="keysResetAll" data-i18n="keys.resetAll.button">Reset all</button></span>
+        </div>
+        <p id="keysStatus" class="settingHint keysStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
+        <div class="dialogPanel">
+            <div class="dialogTitle" id="dialogTitle" role="heading" aria-level="2"></div>
+            <p class="dialogText" id="dialogText"></p>
+            <div class="dialogBody" id="dialogBody" hidden></div>
+            <label class="checkRow dialogCheck" id="dialogCheckRow" hidden>
+                <input type="checkbox" id="dialogCheck">
+                <span data-i18n="dialog.dontShowAgain">Don't show this again</span>
+            </label>
+            <div class="dialogButtons" id="dialogButtons"></div>
+        </div>
+    </div>
+    <!-- Testing site only (site.json "testers" and SITE_ROLE 'testing'): shown once before tester activity is recorded (js/index.js testerSite) -->
+    <dialog id="testerNotice" class="testerNotice" aria-labelledby="testerNoticeTitle" aria-describedby="testerNoticeIntro">
+        <h2 class="testerNoticeTitle" id="testerNoticeTitle" tabindex="-1" data-i18n="tester.title">Testers: what we record</h2>
+        <p id="testerNoticeIntro"><span data-i18n="tester.intro">On this private development site we record what you do in the launcher, linked to the email you signed in with, so we can see how the test is going.</span> <strong data-i18n="tester.introOk">Nothing is recorded until you press OK.</strong></p>
+        <h3 class="testerNoticeHeading" data-i18n="tester.what">What we record</h3>
+        <ul class="testerNoticeList">
+            <li data-i18n="tester.what.1">How often you visit, and which launcher pages you open</li>
+            <li data-i18n="tester.what.2">Which games you play, and for how long</li>
+            <li data-i18n="tester.what.3">When you were last active</li>
+            <li data-i18n="tester.what.4">Four settings: look, graphics preset, game build choice, and whether the in-game overlay is on</li>
+        </ul>
+        <p><strong data-i18n="tester.never">Never</strong> <span data-i18n="tester.neverList">your password, chat, game username, skin, profile names, servers you join, worlds, full web addresses, IP address or browser details.</span></p>
+        <h3 class="testerNoticeHeading" data-i18n="tester.who">Who sees it, and for how long</h3>
+        <p data-i18n="tester.whoText">Only the site's owner, and staff they allow to see tester activity in the admin panel. It's deleted automatically after 30 days.</p>
+        <h3 class="testerNoticeHeading" data-i18n="tester.choices">Your choices</h3>
+        <p><span data-i18n="tester.sooner">To have it deleted sooner, ask:</span> <span data-legal-contact>one of the people with an email on the Credits page</span>. <span data-i18n="tester.stop">To stop it, turn off "Send usage stats" in Settings, or use a browser with Global Privacy Control on: then nothing is recorded for you, in the launcher or in the games.</span></p>
+        <p class="testerNoticeStatus" id="testerNoticeStatus" role="status" hidden></p>
+        <div class="testerNoticeButtons">
+            <button type="button" class="textButton" id="testerNoticeLegal" data-i18n="tester.legal">Read the Legal page</button>
+            <button type="button" class="textButton" id="testerNoticeOff" data-i18n="tester.off">Turn off usage stats</button>
+            <button type="button" class="smallPlayButton" id="testerNoticeOk" data-i18n="tester.ok">OK</button>
+        </div>
+    </dialog>
+    <div id="consentBanner" class="consentBanner" role="region" aria-labelledby="consentTitle" hidden>
+        <p class="consentTitle" id="consentTitle" data-i18n="consent.title">Cookies for Google Analytics?</p>
+        <p class="consentText"><span data-i18n="consent.text">We'd like to use Google Analytics to count visits and which games are played. It sets cookies, so it only loads if you say yes. Our own stats use no cookies.</span> <button type="button" class="inlineLink consentLegal" id="consentLegal" data-i18n="consent.privacy">Privacy</button></p>
+        <div class="consentButtons">
+            <button type="button" class="consentButton" id="consentReject" data-i18n="consent.reject">Reject</button>
+            <button type="button" class="consentButton" id="consentAccept" data-i18n="consent.accept">Accept</button>
+        </div>
+    </div>
+    <!-- The Appearance tip (Preston, 2026-12-08, both sites): Look and Theme right here, more in Settings > Appearance; closed for
+         good with its x or More (noticesDismissed "tip-appearance") -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <span class="toastIcon" id="toastIcon" data-icon="alert" aria-hidden="true"></span>
+        <div class="toastBody">
+            <p class="toastTitle" id="toastTitle"></p>
+            <p class="toastText" id="toastText"></p>
+        </div>
+    </div>
+
+    <nav class="sidebar" aria-label="Launchers" data-i18n-attr="aria-label:nav.launchers">
+        <div class="sidebarBrand">
+            <img src="./assets/block.png" alt="">
+            <div class="brandText">
+                <span>Minecraft Launcher</span>
+            </div>
+            <!-- Home (js/index.js showPage('home')): the whole brand is the button; the Mirror tag above it keeps its own link -->
+            <button type="button" class="homeBrandButton" id="homeBrandButton" data-page="home" aria-label="Home" data-i18n-attr="aria-label:nav.home;title:nav.home" title="Home"></button>
+        </div>
+        <script>window.XL_BRAND && XL_BRAND.paint();</script>
+
+        <!-- Pinned at the top (both sites, Preston 2026-12-16): Servers (EaglerList's list) and Ranked (our partner
+             Eaglercraft Ranked), with their own icons; shown only where data-site-role matches -->
+        <div class="sidebarGroup sidebarPinned" id="sidebarPinned">
+            <button type="button" class="sidebarOption" data-page="ranked" id="rankedTab">
+                <img src="./assets/partners/ranked-nav.webp" alt="" width="28" height="28">
+                <span data-i18n="nav.ranked">Ranked</span>
+            </button>
+            <button type="button" class="sidebarOption" data-page="servers" id="serversTab">
+                <img src="./assets/partners/eaglerlist-nav.webp" alt="" width="28" height="28">
+                <span data-i18n="nav.servers">Servers</span>
+            </button>
+        </div>
+
+        <div class="sidebarGroup sidebarVersions">
+            <div id="majorVersions" class="sidebarMajor"></div>
+            <button type="button" class="sidebarOption" data-page="minor">
+                <img src="./assets/block.png" alt="">
+                <span data-i18n="nav.minor">Minor Versions</span>
+            </button>
+        </div>
+
+        <div class="sidebarGroup sidebarBottom">
+            <button type="button" class="sidebarOption" data-page="credits">
+                <svg class="sidebarIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.4l6-.9z"/></svg>
+                <span data-i18n="nav.credits">Credits</span>
+            </button>
+            <button type="button" class="sidebarOption" data-page="settings">
+                <svg class="sidebarIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                <span data-i18n="nav.settings">Settings</span>
+            </button>
+            <div class="launcherFoot">
+                <div class="versionLine"><p class="launcherVersion" data-i18n="site.version">v2.1.1</p><span class="stageTag" data-site-stage hidden></span></div>
+                <button type="button" class="legalLink" data-page="legal" data-i18n="site.legal">Legal</button>
+                <!-- Guide and What's new (js/info.js) -->
+                <div class="infoLinks">
+                    <button type="button" class="legalLink" data-page="guide" data-i18n="guide.link">Guide</button>
+                    <button type="button" class="legalLink newsButton" data-news-open aria-haspopup="dialog"><span data-i18n="news.link">What's new</span><span class="newsDot" data-news-dot hidden></span></button>
+                </div>
+                <p class="launcherDisclaimer" data-i18n="site.intro">A fan-made launcher for Eaglercraft browser clients. Each game is the work of its own authors.</p>
+                <p class="launcherDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+            </div>
+        </div>
+    </nav>
+
+    <main class="mainPage">
+        <header class="gameHeader">
+            <h1 id="gameedition" class="currentGame">Home</h1>
+            <!-- Search the whole launcher (js/index.js siteSearch): clients, versions, settings, pages and people, all in the page -->
+            <div class="siteSearch" id="siteSearchWrap">
+                <button type="button" class="siteSearchToggle" id="siteSearchToggle" aria-label="Search the launcher" aria-expanded="false" aria-controls="siteSearchBox" data-i18n-attr="aria-label:search.site.label"></button>
+                <div class="listSearch siteSearchBox" id="siteSearchBox" role="search">
+                    <input type="search" id="siteSearch" class="searchInput" role="combobox" aria-expanded="false" aria-controls="siteSearchList" aria-autocomplete="list" aria-label="Search the launcher" placeholder="Search" data-i18n-attr="aria-label:search.site.label;placeholder:search.site.placeholder" autocomplete="off" spellcheck="false" enterkeyhint="go">
+                    <kbd class="siteSearchKey" aria-hidden="true">/</kbd>
+                </div>
+                <div class="siteSearchList" id="siteSearchList" role="listbox" aria-label="Search results" data-i18n-attr="aria-label:search.site.results" hidden></div>
+            </div>
+            <div class="gameTabs" role="tablist">
+                <button type="button" class="headerButton selected" role="tab" aria-selected="true" aria-controls="playPanel" data-tab="playPanel" data-i18n="tabs.play">Play</button>
+                <button type="button" class="headerButton" role="tab" aria-selected="false" aria-controls="installationsPanel" data-tab="installationsPanel" data-i18n="tabs.installations">Installations</button>
+            </div>
+        </header>
+
+        <section id="playPanel" class="tabPanel gameBg" role="tabpanel">
+            <div class="playFirst">
+                <div id="siteBanners" class="siteBanners" aria-label="News and partners" data-i18n-attr="aria-label:play.newsRegion" role="region" hidden></div>
+                <div class="playHero">
+                    <img id="heroTitle" class="heroTitle" src="./assets/eaglercraft-title-1000.webp" alt="Eaglercraft" width="1000" height="144" fetchpriority="high" draggable="false">
+                    <button type="button" id="featuredHint" class="featuredHint" hidden><span data-i18n="play.featured">News &amp; Featured</span></button>
+                </div>
+            </div>
+            <section id="siteFeatured" class="siteFeatured" aria-labelledby="featuredHeading" hidden>
+                <h2 id="featuredHeading" data-i18n="play.featured" class="featuredHeading">News &amp; Featured</h2>
+                <div id="featuredList" class="featuredList"></div>
+            </section>
+        </section>
+
+        <section id="installationsPanel" class="tabPanel installations" role="tabpanel" hidden>
+            <div class="installationsInner">
+                <p class="installationsHint" data-i18n="installations.hint">Every client available for this version. Pick one to play it.</p>
+                <div class="listSearch" role="search">
+                    <input type="search" id="installationsSearch" class="searchInput" placeholder="Search clients" aria-label="Search this version's clients" data-i18n-attr="placeholder:search.installs;aria-label:search.installs.label" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                </div>
+                <ul id="installationsList" class="installationsList"></ul>
+                <p id="installationsEmpty" class="searchEmpty" role="status" data-i18n="search.installs.none" hidden>No clients here match. Try another version or Minor Versions.</p>
+            </div>
+        </section>
+
+        <!-- Home (Preston, 2026-12-03): what a plain visit opens on, and what the brand at the top left opens. Links (?client,
+             ?version, ?page, ?play, ?join) still go straight where they point. Favourites live here now. -->
+        <section id="homePanel" class="sidePage homePage" aria-labelledby="gameedition" hidden>
+            <div class="homeLayout">
+                <div class="homeMain">
+                    <!-- The Legal page promises: when how we handle data changes, Home says so for 30 days (from its "Last updated" date) -->
+                    <div class="homeCard homeLegalNotice" id="homeLegalNotice" role="status" hidden>
+                        <p class="homeLegalText"><span data-i18n="home.legalChanged">We changed how we handle data on</span> <time id="homeLegalDate" datetime="2026-12-08"></time>.</p>
+                        <button type="button" class="smallPlayButton" id="homeLegalRead" data-i18n="home.legalRead">Read what changed</button>
+                        <button type="button" class="siteNoticeClose" id="homeLegalClose" aria-label="Close" title="Close" data-i18n-attr="aria-label:credits.close;title:credits.close"></button>
+                    </div>
+                    <div class="homeSearch" id="homeSearchWrap" role="search">
+                        <div class="listSearch homeSearchBox">
+                            <input type="search" id="homeSearch" class="searchInput" role="combobox" aria-expanded="false" aria-controls="homeSearchList" aria-autocomplete="list" aria-label="Search the launcher" placeholder="Search clients, settings and pages" data-i18n-attr="aria-label:search.site.label;placeholder:home.search" autocomplete="off" spellcheck="false" enterkeyhint="go">
+                        </div>
+                        <div class="siteSearchList homeSearchList" id="homeSearchList" role="listbox" aria-label="Search results" data-i18n-attr="aria-label:search.site.results" hidden></div>
+                    </div>
+
+                    <section class="homeCard homeProfile" aria-labelledby="homeProfileHeading">
+                        <img id="homeProfileHead" class="homeProfileHead pixelated" src="https://mc-heads.net/avatar/MHF_Steve/64" alt="" width="56" height="56">
+                        <div class="homeProfileText">
+                            <h2 id="homeProfileHeading" class="homeHeading" data-i18n="home.profile">Your profile</h2>
+                            <p class="homeProfileName" id="homeProfileName" data-i18n="home.noName">Set username</p>
+                            <p class="settingHint" id="homeProfileHint" data-i18n="home.profileHint">The name and skin every client starts with.</p>
+                        </div>
+                        <div class="homeProfileTools">
+                            <div class="homeProfileList" id="homeProfileList" role="group" aria-label="Switch profile" data-i18n-attr="aria-label:home.switch"></div>
+                            <button type="button" class="smallButton" id="homeWardrobe" aria-haspopup="dialog" data-i18n="wardrobe.open">Wardrobe</button>
+                            <button type="button" class="smallPlayButton" id="homeProfileEdit" data-i18n="home.editProfile">Edit profile</button>
+                        </div>
+                    </section>
+
+                    <section class="homeSection" id="homeServers" aria-labelledby="homeServersHeading" hidden>
+                        <div class="homeSectionHead">
+                            <h2 id="homeServersHeading" class="homeHeading" data-i18n="home.servers">Featured servers</h2>
+                            <label class="checkRow homeOnlineOnly">
+                                <input type="checkbox" id="homeOnlineOnly">
+                                <span data-i18n="home.onlineOnly">Online only</span>
+                            </label>
+                        </div>
+                        <ul class="homeServerList" id="homeServerList"></ul>
+                        <p class="installationsHint" id="homeServersEmpty" role="status" data-i18n="home.noneOnline" hidden>None of them are online right now.</p>
+                    </section>
+
+                    <section class="homeSection" id="homeFavourites" aria-labelledby="favHeading">
+                        <div class="homeSectionHead">
+                            <h2 class="homeHeading" id="favHeading" data-i18n="fav.heading">Favourites</h2>
+                            <button type="button" class="smallPlayButton" id="favJoinButton" data-i18n="join.title">Join a server</button>
+                        </div>
+                        <ul id="favList" class="installationsList"></ul>
+                        <p id="favEmpty" class="installationsHint" data-i18n="fav.empty">No favourites yet. Press the ☆ on any client to keep it here.</p>
+                        <section id="recentSection" hidden>
+                            <h3 class="settingsHeading" data-i18n="fav.recent">Recently played</h3>
+                            <ul id="recentList" class="installationsList"></ul>
+                        </section>
+                        <section id="pinnedSection" hidden>
+                            <h3 class="settingsHeading"><span data-i18n="fav.pinned">Pinned servers</span> <span class="betaTag" data-i18n="tag.beta">Beta</span></h3>
+                            <p class="installationsHint" data-i18n="fav.pinnedHint">Join starts the game you've picked and goes straight to the server. Pin one from "Join a server" next to Play.</p>
+                            <ul id="pinnedServers" class="installationsList"></ul>
+                        </section>
+                    </section>
+
+                    <section class="homeSection" id="homePopular" aria-labelledby="homePopularHeading">
+                        <div class="homeSectionHead">
+                            <h2 id="homePopularHeading" class="homeHeading" data-i18n="home.popular">Popular clients</h2>
+                        </div>
+                        <ul id="homePopularList" class="installationsList"></ul>
+                        <p class="installationsHint" id="homePopularEmpty" data-i18n="home.popularEmpty" hidden>The clients are still loading.</p>
+                    </section>
+
+                    <!-- Find more servers was here: removed from every site (Preston, 2026-12-16); the sidebar's Servers page replaces it -->
+
+                    <!-- Every client by version, each linking to its own page (Preston, 2026-12-07: open beta, search engines in).
+                         The play Worker fills #seoDirectory from clients.json and shows this; served any other way it stays hidden. -->
+                    <details class="homeSection homeDirectory" id="homeDirectory">
+                        <summary><h2 class="homeHeading" data-i18n="seo.dir.heading">All clients by version</h2></summary>
+                        <p class="installationsHint" data-i18n="seo.dir.intro">Every client on this launcher, by Minecraft version. Each one has its own page with who made it.</p>
+                        <div class="seoDirectory" id="seoDirectory"><section><h3><a href="/v/rd-132211">Eaglercraft rd-132211 clients</a></h3><ul><li><a href="/c/rd-132211">rd-132211 (first ever version)</a></li><li><a href="/c/rd-recrafted">rd-132211 Recrafted</a></li><li><a href="/c/rd-132211-ai-builder">rd-132211 AI Builder</a></li></ul></section><section><h3><a href="/v/indev">Eaglercraft indev clients</a></h3><ul><li><a href="/c/indev">Indev 20100223</a></li></ul></section><section><h3><a href="/v/b1.7.3">Eaglercraft b1.7.3 clients</a></h3><ul><li><a href="/c/beta-1.7.3">Beta 1.7.3</a></li><li><a href="/c/old-school-dx">Minecraft Old-School DX</a></li><li><a href="/c/alphawinter-b1.7.3">AlphaWinter (Beta 1.7.3)</a></li><li><a href="/c/aether-b1.7.3">Aether (Beta 1.7.3)</a></li></ul></section><section><h3><a href="/v/1.5.2">Eaglercraft 1.5.2 clients</a></h3><ul><li><a href="/c/eaglercraft-1.5.2">Eaglercraft 1.5.2</a></li><li><a href="/c/precision-beta">Precision Beta</a></li><li><a href="/c/precision-beta-2">Precision Beta 2</a></li><li><a href="/c/saiyan-s-sp">Minecraft S-SP</a></li></ul></section><section><h3><a href="/v/1.8.8">Eaglercraft 1.8.8 clients</a></h3><ul><li><a href="/c/eaglercraftx-1.8">EaglercraftX 1.8</a></li><li><a href="/c/resent">Resent Client</a></li><li><a href="/c/lunaclientx">LunaClientX</a></li><li><a href="/c/eaglerreborn">EaglerReborn (beta 1.2)</a></li><li><a href="/c/eaglerforge">EaglerForge</a></li><li><a href="/c/eaglymc">EaglyMC</a></li><li><a href="/c/kone-client">Kone Client</a></li><li><a href="/c/astra-client">Astra Client</a></li><li><a href="/c/starlike">Starlike Client</a></li><li><a href="/c/shadow-client">Shadow Client 4.0</a></li><li><a href="/c/eaglerx-client">EaglerX Client</a></li><li><a href="/c/prism-client">Prism Client</a></li><li><a href="/c/eaglerforge-u48">EaglerForge (u48 v2.7)</a></li><li><a href="/c/eclipse-client">Eclipse Client</a></li></ul></section><section><h3><a href="/v/26.3">Eaglercraft 26.3 clients</a></h3><ul><li><a href="/c/eaglercraft-26.3">Eaglercraft 26.3</a></li></ul></section><section><h3><a href="/v/26.2">Eaglercraft 26.2 clients</a></h3><ul><li><a href="/c/eaglercraft-26.2">Eaglercraft 26.2</a></li><li><a href="/c/26.3-jm">26.3-JM</a></li></ul></section><section><h3><a href="/v/1.21.11">Eaglercraft 1.21.11 clients</a></h3><ul><li><a href="/c/eaglercraft-1.21.11">Eaglercraft 1.21.11 (beta)</a></li></ul></section><section><h3><a href="/v/1.20.6">Eaglercraft 1.20.6 clients</a></h3><ul><li><a href="/c/eymen-1.20.6">Eaglercraft 1.20.6 (pre-release)</a></li></ul></section><section><h3><a href="/v/1.14.4">Eaglercraft 1.14.4 clients</a></h3><ul><li><a href="/c/eymen-1.14.4">Eaglercraft 1.14.4</a></li></ul></section><section><h3><a href="/v/1.12.2">Eaglercraft 1.12.2 clients</a></h3><ul><li><a href="/c/eaglercraft-1.12">Eaglercraft 1.12.2</a></li><li><a href="/c/treasure-client">Treasure Client</a></li><li><a href="/c/eaglermodpack-1.12">Eaglermodpack</a></li><li><a href="/c/eaglercreate-beta">EaglerCreate (beta)</a></li><li><a href="/c/tuff-client">TuffClient</a></li><li><a href="/c/modern-client">ModernClient</a></li><li><a href="/c/viaclient">ViaClient</a></li></ul></section><section><h3><a href="/v/1.7.10">Eaglercraft 1.7.10 clients</a></h3><ul><li><a href="/c/eagler-versions-1.7.10">Eaglercraft 1.7.10</a></li></ul></section><section><h3><a href="/v/1.6.4">Eaglercraft 1.6.4 clients</a></h3><ul><li><a href="/c/eaglercraft-1.6.4">Eaglercraft 1.6.4</a></li><li><a href="/c/eagler-modpack-ultimate">Eagler Modpack 1.6.4 (Ultimate)</a></li><li><a href="/c/eagler-modpack-tech">Eagler Modpack 1.6.4 (Tech)</a></li><li><a href="/c/eagler-modpack-magic">Eagler Modpack 1.6.4 (Magic)</a></li><li><a href="/c/eagler-modpack-skyfactory">Eagler Modpack 1.6.4 (Skyfactory)</a></li><li><a href="/c/eagler-modpack-explore">Eagler Modpack 1.6.4 (Explore)</a></li><li><a href="/c/eagler-modpack-lite">Eagler Modpack 1.6.4 (Lite)</a></li><li><a href="/c/eagler-modpack-vanilla">Eagler Modpack 1.6.4 (Vanilla)</a></li></ul></section><section><h3><a href="/v/1.4.7">Eaglercraft 1.4.7 clients</a></h3><ul><li><a href="/c/eymen-1.4.7-optifine">Eaglercraft 1.4.7 with OptiFine</a></li></ul></section><section><h3><a href="/v/1.2.5">Eaglercraft 1.2.5 clients</a></h3><ul><li><a href="/c/eaglerports-1.2.5">Release 1.2.5</a></li></ul></section><section><h3><a href="/v/b1.8.1">Eaglercraft b1.8.1 clients</a></h3><ul><li><a href="/c/eaglerports-b1.8.1">Beta 1.8.1</a></li></ul></section><section><h3><a href="/v/b1.6.4">Eaglercraft b1.6.4 clients</a></h3><ul><li><a href="/c/eymen-b1.6.4">Beta 1.6.4</a></li></ul></section><section><h3><a href="/v/b1.6-tb3">Eaglercraft b1.6-tb3 clients</a></h3><ul><li><a href="/c/eaglerports-b1.6-tb3">Beta 1.6 Test Build 3</a></li></ul></section><section><h3><a href="/v/b1.5_01">Eaglercraft b1.5_01 clients</a></h3><ul><li><a href="/c/eymen-b1.5_01">Beta 1.5_01</a></li></ul></section><section><h3><a href="/v/b1.3_01">Eaglercraft b1.3_01 clients</a></h3><ul><li><a href="/c/eaglerports-b1.3_01">Beta 1.3_01</a></li><li><a href="/c/old-school">Minecraft Old-School</a></li></ul></section><section><h3><a href="/v/b1.1_02">Eaglercraft b1.1_02 clients</a></h3><ul><li><a href="/c/peyton-b1.1_02">Beta 1.1_02</a></li></ul></section><section><h3><a href="/v/a1.2.6">Eaglercraft a1.2.6 clients</a></h3><ul><li><a href="/c/alpha-1.2.6">Alpha 1.2.6</a></li></ul></section><section><h3><a href="/v/a1.0.16">Eaglercraft a1.0.16 clients</a></h3><ul><li><a href="/c/eaglerports-a1.0.16">Alpha 1.0.16_02</a></li></ul></section><section><h3><a href="/v/a1.0.6_03">Eaglercraft a1.0.6_03 clients</a></h3><ul><li><a href="/c/eymen-a1.0.6_03">Alpha 1.0.6_03</a></li></ul></section><section><h3><a href="/v/c0.30">Eaglercraft c0.30 clients</a></h3><ul><li><a href="/c/radman-classic-0.30">Classic 0.30</a></li></ul></section><section><h3><a href="/v/c0.0.21a">Eaglercraft c0.0.21a clients</a></h3><ul><li><a href="/c/radman-classic-0.0.21a">Classic 0.0.21a</a></li></ul></section><section><h3><a href="/v/c0.25_05">Eaglercraft c0.25_05 clients</a></h3><ul><li><a href="/c/radman-classic-0.25_05">Classic 0.25_05</a></li></ul></section><section><h3><a href="/v/c0.24_03">Eaglercraft c0.24_03 clients</a></h3><ul><li><a href="/c/radman-classic-0.24_03">Classic 0.24_03</a></li></ul></section><section><h3><a href="/v/c0.0.23a_01">Eaglercraft c0.0.23a_01 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.23a_01">Classic 0.0.23a_01</a></li></ul></section><section><h3><a href="/v/c0.0.22a_05">Eaglercraft c0.0.22a_05 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.22a_05">Classic 0.0.22a_05</a></li></ul></section><section><h3><a href="/v/c0.0.20a_02">Eaglercraft c0.0.20a_02 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.20a_02">Classic 0.0.20a_02</a></li></ul></section><section><h3><a href="/v/c0.0.19a_06">Eaglercraft c0.0.19a_06 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.19a_06">Classic 0.0.19a_06</a></li></ul></section><section><h3><a href="/v/c0.0.18a_02">Eaglercraft c0.0.18a_02 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.18a_02">Classic 0.0.18a_02</a></li></ul></section><section><h3><a href="/v/c0.0.17a">Eaglercraft c0.0.17a clients</a></h3><ul><li><a href="/c/radman-classic-0.0.17a">Classic 0.0.17a</a></li></ul></section><section><h3><a href="/v/c0.0.16a_02">Eaglercraft c0.0.16a_02 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.16a_02">Classic 0.0.16a_02</a></li></ul></section><section><h3><a href="/v/c0.0.15a">Eaglercraft c0.0.15a clients</a></h3><ul><li><a href="/c/radman-classic-0.0.15a">Classic 0.0.15a</a></li></ul></section><section><h3><a href="/v/c0.0.14a_08">Eaglercraft c0.0.14a_08 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.14a_08">Classic 0.0.14a_08</a></li></ul></section><section><h3><a href="/v/c0.0.13a_03">Eaglercraft c0.0.13a_03 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.13a_03">Classic 0.0.13a_03</a></li></ul></section><section><h3><a href="/v/c0.0.12a_03">Eaglercraft c0.0.12a_03 clients</a></h3><ul><li><a href="/c/radman-classic-0.0.12a_03">Classic 0.0.12a_03</a></li></ul></section><section><h3><a href="/v/c0.0.11a">Eaglercraft c0.0.11a clients</a></h3><ul><li><a href="/c/radman-classic-0.0.11a">Classic 0.0.11a</a></li></ul></section><section><h3><a href="/v/rd-161348">Eaglercraft rd-161348 clients</a></h3><ul><li><a href="/c/radman-rd-161348">rd-161348</a></li></ul></section><section><h3><a href="/v/rd-160052">Eaglercraft rd-160052 clients</a></h3><ul><li><a href="/c/radman-rd-160052">rd-160052</a></li></ul></section><section><h3><a href="/v/rd-132328">Eaglercraft rd-132328 clients</a></h3><ul><li><a href="/c/radman-rd-132328">rd-132328</a></li></ul></section><section><h3><a href="/v/rd-131655">Eaglercraft rd-131655 clients</a></h3><ul><li><a href="/c/radman-rd-131655">rd-131655 (remake)</a></li></ul></section><section><h3><a href="/v/a1.1.2_01">Eaglercraft a1.1.2_01 clients</a></h3><ul><li><a href="/c/catfoolyou-a1.1.2_01">Alpha 1.1.2_01</a></li></ul></section><section><h3><a href="/v/b1.2_02">Eaglercraft b1.2_02 clients</a></h3><ul><li><a href="/c/catfoolyou-b1.2_02">Beta 1.2_02</a></li></ul></section><section><h3><a href="/v/b1.4_01">Eaglercraft b1.4_01 clients</a></h3><ul><li><a href="/c/catfoolyou-b1.4_01">Beta 1.4_01</a></li></ul></section><section><h3><a href="/v/b1.0.2">Eaglercraft b1.0.2 clients</a></h3><ul><li><a href="/c/arlen-b1.0.2">Beta 1.0.2</a></li></ul></section><section><h3><a href="/v/4k">Eaglercraft 4k clients</a></h3><ul><li><a href="/c/minecraft-4k">Minecraft 4k</a></li></ul></section><section><h3><a href="/v/infdev">Eaglercraft infdev clients</a></h3><ul><li><a href="/c/otherside-infdev">Minecraft Otherside</a></li><li><a href="/c/infdev-20100630">Infdev 20100630</a></li><li><a href="/c/colbster-infdev-20100630">Infdev 20100630</a></li></ul></section><section><h3><a href="/v/1.16.5">Eaglercraft 1.16.5 clients</a></h3><ul><li><a href="/c/techyako-1.16.5">Eaglercraft 1.16.5</a></li></ul></section><section><h3><a href="/v/1.13.2">Eaglercraft 1.13.2 clients</a></h3><ul><li><a href="/c/arlen-1.13.2">Eaglercraft 1.13.2</a></li></ul></section><section><h3><a href="/v/1.3.2">Eaglercraft 1.3.2 clients</a></h3><ul><li><a href="/c/arlen-1.3.2">Eaglercraft 1.3.2</a></li></ul></section><section><h3><a href="/v/b1.3">Eaglercraft b1.3 clients</a></h3><ul><li><a href="/c/beta-1.3">Beta 1.3</a></li></ul></section><section><h3><a href="/v/1.0.0">Eaglercraft 1.0.0 clients</a></h3><ul><li><a href="/c/arlen-1.0.0">Release 1.0.0</a></li></ul></section><section><h3><a href="/v/1.9.4">Eaglercraft 1.9.4 clients</a></h3><ul><li><a href="/c/eaglercraft-1.9.4">EaglercraftL 1.9</a></li></ul></section><section><h3><a href="/v/1.19.4">Eaglercraft 1.19.4 clients</a></h3><ul><li><a href="/c/eaglercraft-1.19.4">Eaglium 1.19.4</a></li></ul></section><section><h3><a href="/v/1.15.2">Eaglercraft 1.15.2 clients</a></h3><ul><li><a href="/c/eaglercraft-1.15.2">Eaglercraft 1.15.2</a></li></ul></section><section><h3><a href="/v/pe-0.7.2">Eaglercraft pe-0.7.2 clients</a></h3><ul><li><a href="/c/neomcpe-0.7.2">Pocket Edition 0.7.2 (NeoMCPE)</a></li></ul></section></div>
+                    </details>
+                </div>
+                <!-- Kept free for later (a side column on wide screens): nothing is put here yet -->
+                <aside class="homeSide" id="homeSide" aria-hidden="true" hidden></aside>
+            </div>
+            <!-- Kept free for later (a strip under Home): nothing is put here yet -->
+            <div class="homeBottom" id="homeBottom" aria-hidden="true" hidden></div>
+            <!-- Phones hide the sidebar foot: the "not official" line ends this page there too -->
+            <div class="pageFoot"><p class="launcherDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>
+        </section>
+
+        <section id="minorPanel" class="sidePage" hidden>
+            <div class="installationsInner">
+                <p id="minorHint" class="installationsHint" data-i18n="nav.minor.hint">Older and in-between versions of Eaglercraft. Some are still on the way.</p>
+                <div class="listSearch" role="search">
+                    <input type="search" id="minorSearch" class="searchInput" placeholder="Search versions and clients" aria-label="Search these versions" data-i18n-attr="placeholder:search.minor;aria-label:search.minor.label" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                </div>
+                <ul id="minorList" class="installationsList"></ul>
+                <p id="minorEmpty" class="searchEmpty" role="status" data-i18n="search.minor.none" hidden>Nothing here matches.</p>
+                <!-- Phones hide the sidebar foot: the "not official" line ends this page there too -->
+                <div class="pageFoot"><p class="launcherDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>
+            </div>
+        </section>
+
+        <!-- Development site only: EaglerList's server list (partner kit v1, 2026-12-16). No Play buttons: players copy an address
+             and use Join a server. The frame loads only when this page first opens. -->
+        <section id="serversPanel" class="sidePage" hidden>
+            <div class="installationsInner">
+                <p class="installationsHint" data-i18n="servers.hint">Live Eaglercraft servers from EaglerList. Copy an address, then use Join a server.</p>
+                <p class="serversActions"><button type="button" class="smallButton" id="serversJoin" data-i18n="join.title">Join a server</button></p>
+                <iframe id="eaglerlistFrame" class="eaglerlistFrame" title="Eaglercraft servers from EaglerList" data-i18n-attr="title:servers.frame"
+                        data-src="https://eaglerlist.net/embed/eaglercraft-launcher"
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                        allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <!-- On a mirror (an own domain): EaglerList only lets the main site show its list, so this says so instead (Preston, 2026-12-16) -->
+                <p class="installationsHint serversFailed" id="serversMirror" role="status" hidden><span data-i18n="servers.mirror">EaglerList's server list doesn't work on mirrors. Open it on the main site, or on EaglerList.</span> <span class="serversMirrorLinks"><button type="button" class="smallButton" id="serversMirrorTry" data-i18n="servers.tryAnyway">Try anyway</button> <a class="smallButton" id="serversMirrorMain" href="./" rel="noopener"><span data-i18n="servers.mirrorMain">Go to the main site</span></a> <a class="smallButton" href="https://eaglerlist.net/" target="_blank" rel="noopener noreferrer" data-ga-event="server_list_open" data-ga-list="eaglerlist" data-ga-kind="eagler"><span data-i18n="servers.openSite">Open EaglerList</span> <span aria-hidden="true">↗</span></a></span></p>
+                <p class="installationsHint serversFailed" id="serversFailed" role="status" hidden><span data-i18n="servers.failed">The server list didn't load here.</span> <a class="smallButton" href="https://eaglerlist.net/" target="_blank" rel="noopener noreferrer" data-ga-event="server_list_open" data-ga-list="eaglerlist" data-ga-kind="eagler"><span data-i18n="servers.openSite">Open EaglerList</span> <span aria-hidden="true">↗</span></a></p>
+                <div class="pageFoot"><p class="launcherDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>
+            </div>
+        </section>
+
+        <!-- Development site only (Preston, 2026-12-16): Eaglercraft Ranked, a partner. Play leaves for their page in this same tab
+             (never our game view or a new tab: their anti-cheat flags a framed client). Where they load from: RANKED_CLIENTS in js/index.js -->
+        <section id="rankedPanel" class="sidePage" hidden>
+            <div class="installationsInner">
+                <!-- Development site only (Preston, 2026-12-16). Their logo and crown are copies in assets/partners (nothing loads from their site) -->
+                <div class="rankedHero">
+                    <img class="rankedLogo" src="assets/partners/ranked-logo.webp" alt="Eaglercraft Ranked" width="360" height="193" decoding="async">
+                    <p class="rankedHint" data-i18n="ranked.hint">Ranked Minecraft PvP in your browser, by our partner Eaglercraft Ranked: queue Sword, Axe, Mace, SMP, Pot, UHC and more, and climb the Elo ladder.</p>
+                </div>
+                <ul class="serverListCards rankedCards">
+                    <li class="serverListCard rankedCard">
+                        <span class="rankedBadge"><img class="rankedCrown" src="assets/partners/ranked-crown.webp" alt="" width="40" height="40" decoding="async"></span>
+                        <div class="serverListMain">
+                            <p class="homeServerTop"><strong class="homeServerName" data-i18n="ranked.v18.name">Ranked 1.8</strong><span class="homeTag homeVersionTag">1.8</span></p>
+                            <p class="serverListDesc" data-i18n="ranked.v18.desc">The classic 1.8 PvP feel, made for Eaglercraft Ranked.</p>
+                        </div>
+                        <button type="button" class="smallPlayButton rankedPlay" data-ranked="18" data-i18n="ranked.play">Play</button>
+                    </li>
+                    <li class="serverListCard rankedCard">
+                        <span class="rankedBadge"><img class="rankedCrown" src="assets/partners/ranked-crown.webp" alt="" width="40" height="40" decoding="async"></span>
+                        <div class="serverListMain">
+                            <p class="homeServerTop"><strong class="homeServerName" data-i18n="ranked.v26.name">Ranked 26.2</strong><span class="homeTag homeVersionTag">26.2</span></p>
+                            <p class="serverListDesc" data-i18n="ranked.v26.desc">The newest version, with the newer combat and items like the mace.</p>
+                        </div>
+                        <button type="button" class="smallPlayButton rankedPlay" data-ranked="26" data-i18n="ranked.play">Play</button>
+                    </li>
+                </ul>
+                <div class="rankedFoot">
+                    <a class="inlineLink" id="rankedVisit" href="https://eaglercraftranked.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="ranked.visit">Visit eaglercraftranked.com</span> <span aria-hidden="true">↗</span></a>
+                    <span class="rankedHelp">
+                        <button type="button" class="rankedHelpButton" aria-describedby="rankedNote"><span aria-hidden="true">?</span><span class="visuallyHidden" data-i18n="ranked.noteLabel">About launcher features</span></button>
+                        <span class="rankedTip" id="rankedNote" role="tooltip" data-i18n="ranked.note">Launcher features like the game menu, Join a server and your launcher profile don't work with Eaglercraft Ranked yet. Maybe soon! PLAY takes you to our Ranked subdomain.</span>
+                    </span>
+                </div>
+                <div class="pageFoot"><p class="launcherDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>
+            </div>
+        </section>
+
+        <section id="settingsPanel" class="sidePage" hidden>
+            <div class="settingsInner">
+                <div class="listSearch" role="search">
+                    <input type="search" id="settingsSearch" class="searchInput" placeholder="Search settings" aria-label="Search settings" data-i18n-attr="placeholder:settings.search;aria-label:settings.search" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                </div>
+                <p id="settingsEmpty" class="searchEmpty" role="status" data-i18n="search.settings.none" hidden>No settings match.</p>
+                <!-- Tabs like the Minecraft Launcher's settings (Preston, 2026-12-07). The search looks through every tab (js/index.js settingsTab) -->
+                <div class="settingsTabs" role="tablist" aria-label="Settings sections" data-i18n-attr="aria-label:settings.tabs">
+                    <button type="button" class="settingsTab" role="tab" id="settingsTab-general" aria-controls="settingsPane-general" aria-selected="true" tabindex="0" data-settings-tab="general" data-i18n="settings.tab.general">General</button>
+                    <button type="button" class="settingsTab" role="tab" id="settingsTab-appearance" aria-controls="settingsPane-appearance" aria-selected="false" tabindex="-1" data-settings-tab="appearance" data-i18n="settings.tab.appearance">Appearance</button>
+                    <button type="button" class="settingsTab" role="tab" id="settingsTab-ingame" aria-controls="settingsPane-ingame" aria-selected="false" tabindex="-1" data-settings-tab="ingame" data-i18n="settings.tab.ingame">In-game</button>
+                    <button type="button" class="settingsTab" role="tab" id="settingsTab-saves" aria-controls="settingsPane-saves" aria-selected="false" tabindex="-1" data-settings-tab="saves" data-i18n="settings.tab.saves">Saves &amp; files</button>
+                    <button type="button" class="settingsTab" role="tab" id="settingsTab-privacy" aria-controls="settingsPane-privacy" aria-selected="false" tabindex="-1" data-settings-tab="privacy" data-i18n="settings.tab.privacy">Privacy</button>
+                    <button type="button" class="settingsTab" role="tab" id="settingsTab-tester" aria-controls="settingsPane-tester" aria-selected="false" tabindex="-1" data-settings-tab="tester" data-site-role="testing" data-i18n="settings.tab.tester" hidden>Tester</button>
+                </div>
+                <div class="settingsPane" role="tabpanel" id="settingsPane-general" aria-labelledby="settingsTab-general" tabindex="0" data-settings-pane="general">
+                    <!-- Only inside EaglerList's portal (js/index.js "EaglerList's portal"): said once, where players look -->
+                    <section class="settingsGroup" id="embedGroup" aria-labelledby="embedHeading" hidden>
+                        <h2 id="embedHeading" class="settingsHeading" data-i18n="embed.title">Playing through EaglerList</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="embed.storage">Saves and settings here are separate</strong>
+                                <span class="settingHint"><span data-i18n="embed.storage.hint">Inside EaglerList, your profile, favourites, worlds and settings are kept apart from the launcher opened directly, and the other way round. A few things (new tabs, other sites) only work there.</span> <span id="embedHome"></span></span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="embedCopy" data-i18n="embed.copy">Copy link</button></span>
+                        </div>
+                    </section>
+                    <section class="settingsGroup" id="setupsGroup" data-site-role="testing" hidden aria-labelledby="setupsHeading">
+                        <h2 id="setupsHeading" class="settingsHeading" data-i18n="setups.heading">Setups</h2>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="setups.setup">Setup</strong>
+                                <span class="settingHint" data-i18n="setups.hint">Saved sets of your launcher settings, overlay, music, theme and shortcuts, like one for home and one for school. Switching reloads the page. Your player names and skins stay the same in every setup.</span>
+                            </span>
+                            <select id="setupChoice" class="settingSelect"></select>
+                        </label>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="setups.manage">Manage setups</strong>
+                                <span class="settingHint" id="setupsCount"></span>
+                            </span>
+                            <span class="openButtons setupButtons">
+                                <button type="button" class="smallButton" id="setupSwitch" data-i18n="setups.switch">Switch</button>
+                                <button type="button" class="smallButton" id="setupNew" data-i18n="setups.new">New</button>
+                                <button type="button" class="smallButton" id="setupRename" data-i18n="setups.rename">Rename</button>
+                                <button type="button" class="smallButton" id="setupDelete" data-i18n="setups.delete">Delete</button>
+                            </span>
+                        </div>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="setups.file">Setup file</strong>
+                                <span class="settingHint" data-i18n="setups.file.hint">Save to a file: your launcher settings, overlay layout, theme and shortcuts. Not your player name, skin, worlds or privacy choices. Add from a file adds it as a new setup.</span>
+                            </span>
+                            <span class="openButtons setupButtons">
+                                <button type="button" class="smallButton" id="setupSave" data-i18n="setups.saveFile">Save to a file</button>
+                                <button type="button" class="smallButton" id="setupAdd" data-i18n="setups.addFile">Add from a file</button>
+                                <input type="file" id="setupFile" accept=".json,application/json" hidden>
+                            </span>
+                        </div>
+                    </section>
+                    <section class="settingsGroup" aria-labelledby="clientsHeading">
+                        <h2 id="clientsHeading" class="settingsHeading" data-i18n="settings.clients.heading">Clients</h2>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.modded">Show modded clients</strong>
+                                <span class="settingHint" data-i18n="settings.modded.hint">Clients with extra mods, blocks or items added.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="showModded" checked>
+                        </label>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.featurePorts">Show feature ports</strong>
+                                <span class="settingHint" data-i18n="settings.featurePorts.hint">Clients that add features or items from newer versions by hand, like a “1.21” that runs on 1.12. Not full version ports.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="showFeaturePorts" checked>
+                        </label>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.mobileOnly">Mobile-friendly clients only</strong>
+                                <span class="settingHint" data-i18n="settings.mobileOnly.hint">Show only the clients checked on phones, with on-screen controls. Off shows every client.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="mobileOnly">
+                        </label>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="settings.build">Game build</strong>
+                                <span class="settingHint" id="buildHint"></span>
+                            </span>
+                            <select id="buildChoice" class="settingSelect">
+                                <option value="auto" data-i18n="settings.build.auto">Auto (recommended)</option>
+                                <option value="wasm" data-i18n="settings.build.wasm">Try WASM (faster)</option>
+                                <option value="js" data-i18n="settings.build.js">JavaScript (most compatible)</option>
+                            </select>
+                        </label>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.inLauncher">Play inside the launcher</strong>
+                                <span class="settingHint" data-i18n="settings.inLauncher.hint">Games open on this page. Turn off to open them in their own page instead.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="playInLauncher" checked>
+                        </label>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.keepAlive">Keep games running in other tabs</strong>
+                                <span class="settingHint" data-i18n="settings.keepAlive.hint">Helps a game keep going while you use another tab, so you're less likely to be dropped from a server. It plays a sound too quiet to hear while the game's tab is hidden, so your browser may show a speaker icon. Takes effect the next time you start a game.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="keepAlive">
+                        </label>
+                    </section>
+                    <!-- Testing site only (Preston, 2026-12-07): installing the launcher as an app is shown as on the way. It does
+                         nothing yet (config.js PWA stays off); the main site never mentions it. -->
+                    <section class="settingsGroup" id="appGroup" aria-labelledby="appHeading" data-site-role="testing" hidden>
+                        <h2 id="appHeading" class="settingsHeading" data-i18n="settings.app.heading">App</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="settings.app">Install as an app</strong>
+                                <span class="settingHint" data-i18n="settings.app.hint">Put the launcher on your home screen or desktop and open it like an app.</span>
+                            </span>
+                            <button type="button" class="smallButton soonButton" id="appInstall" aria-describedby="appHeading"><span class="pixelIcon" data-icon="clock" aria-hidden="true"></span><span data-i18n="settings.comingSoon">Coming soon</span></button>
+                        </div>
+                    </section>
+                    <!-- Testing site only (Preston, 2026-12-07): the shortcuts are their own menu (js/look.js keysOpen) -->
+                    <section class="settingsGroup" id="keysGroup" aria-labelledby="keysHeading" data-site-role="testing" hidden>
+                        <h2 id="keysHeading" class="settingsHeading" data-i18n="keys.heading">Shortcuts</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="keys.open">Keyboard shortcuts</strong>
+                                <span class="settingHint" data-i18n="keys.open.hint">See every shortcut and change its keys. Press ? anywhere on the page to open them.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="keysOpen" aria-haspopup="dialog" aria-describedby="keysHeading" data-i18n="settings.open">Open</button></span>
+                        </div>
+                    </section>
+                    <section class="settingsGroup" aria-labelledby="domainHeading">
+                        <h2 id="domainHeading" class="settingsHeading" data-i18n="settings.domain.heading">Domain</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="settings.domain">Use your own domain</strong>
+                                <span class="settingHint" data-i18n="settings.domain.hint">Run this launcher and its games on a domain you own, for free: a quick start shows the DNS records to add, then checks them. No account needed.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="ownDomain" aria-describedby="domainHeading" data-i18n="settings.open">Open</button></span>
+                        </div>
+                    </section>
+                </div>
+                <div class="settingsPane" role="tabpanel" id="settingsPane-appearance" aria-labelledby="settingsTab-appearance" tabindex="0" data-settings-pane="appearance" hidden>
+                    <section class="settingsGroup" id="lookGroup" aria-labelledby="lookHeading">
+                        <h2 id="lookHeading" class="settingsHeading" data-i18n="look.heading">Appearance</h2>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="settings.lang">Language</strong>
+                                <span class="settingHint" data-i18n="settings.lang.hint">Automatic follows your browser's language. Changing it reloads the page.</span>
+                            </span>
+                            <select id="langChoice" class="settingSelect">
+                                <option value="" data-i18n="settings.lang.auto">Automatic</option>
+                                <option value="en" lang="en">English</option>
+                                <option value="es" lang="es">Español</option>
+                                <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
+                                <option value="fr" lang="fr">Français</option>
+                            </select>
+                        </label>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="look.theme">Theme</strong>
+                                <span class="settingHint" data-i18n="look.theme.hint">Dark, Light, or Match device to follow your device's light or dark mode.</span>
+                                <span class="settingHint" id="themeClassicNote" data-i18n="look.theme.classic" hidden>The Classic look has its own colours, so it stays dark. Pick New Look above for Light.</span>
+                            </span>
+                            <select id="themeChoice" class="settingSelect">
+                                <option value="dark" data-i18n="look.theme.dark">Dark</option>
+                                <option value="light" data-i18n="look.theme.light">Light</option>
+                                <option value="system" data-i18n="look.theme.system">Match device</option>
+                            </select>
+                        </label>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="look.motion">Reduce animations</strong>
+                                <span class="settingHint" data-i18n="look.motion.hint">Turns off moving and fading effects in the launcher. Off still follows your device if it asks for less motion.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="reduceMotion">
+                        </label>
+                        <!-- Testing site only (Preston, 2026-12-09): js/extras.js -->
+                        <label class="settingRow switchRow" data-site-role="testing" hidden>
+                            <span>
+                                <strong data-i18n="extras.lite">Lite mode</strong>
+                                <span class="settingHint" data-i18n="extras.lite.hint">Hides News, Featured and Popular, background pictures, music and seasonal touches, so the launcher loads faster on slow devices.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="liteMode">
+                        </label>
+                        <label class="settingRow switchRow" data-site-role="testing" hidden>
+                            <span>
+                                <strong data-i18n="extras.sounds">Launcher sounds</strong>
+                                <span class="settingHint" data-i18n="extras.sounds.hint">Soft clicks and notification sounds in the launcher (the Classic look uses Minecraft's own). Never while a game is open.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="launcherSounds">
+                        </label>
+                        <!-- Seasonal touches: both sites since 2026-12-14 (js/extras.js), also in the Appearance tip -->
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="extras.season">Seasonal touches</strong>
+                                <span class="settingHint" data-i18n="extras.season.hint">Snow in winter, petals in spring and leaves in autumn, drifting across the launcher.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="seasonalTouches">
+                        </label>
+                    </section>
+                    <!-- Testing site only (Preston, 2026-12-07): disguise the browser tab (js/look.js, js/brand.js cloak-rules). Off by default. -->
+                    <section class="settingsGroup" id="cloakGroup" aria-labelledby="cloakHeading" data-site-role="testing" hidden>
+                        <h2 id="cloakHeading" class="settingsHeading" data-i18n="cloak.heading">Tab disguise</h2>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="cloak.on">Disguise this tab</strong>
+                                <span class="settingHint" data-i18n="cloak.on.hint">Shows another title and icon on this browser tab, and on games you start from here. Kept in this browser only.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="cloakOn">
+                        </label>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="cloak.preset">Looks like</strong>
+                                <span class="settingHint" data-i18n="cloak.preset.hint">A plain title with a simple icon of our own, or your own.</span>
+                            </span>
+                            <select id="cloakPreset" class="settingSelect">
+                                <option value="docs" data-i18n="cloak.preset.docs">Docs</option>
+                                <option value="drive" data-i18n="cloak.preset.drive">Drive</option>
+                                <option value="classroom" data-i18n="cloak.preset.classroom">Classroom</option>
+                                <option value="home" data-i18n="cloak.preset.home">Home</option>
+                                <option value="newtab" data-i18n="cloak.preset.newtab">New Tab</option>
+                                <option value="custom" data-i18n="cloak.preset.custom">Your own</option>
+                            </select>
+                        </label>
+                        <label class="settingRow" id="cloakTitleRow" hidden>
+                            <span>
+                                <strong data-i18n="cloak.title">Tab title</strong>
+                                <span class="settingHint" data-i18n="cloak.title.hint">Up to 60 characters.</span>
+                            </span>
+                            <input type="text" id="cloakTitle" class="searchInput cloakTitleInput" maxlength="60" autocomplete="off" spellcheck="false">
+                        </label>
+                        <div class="settingRow openRow" id="cloakIconRow" hidden>
+                            <span>
+                                <strong data-i18n="cloak.icon">Tab icon</strong>
+                                <span class="settingHint" data-i18n="cloak.icon.hint">A picture from your device, made small and kept in this browser only.</span>
+                            </span>
+                            <span class="openButtons">
+                                <img id="cloakIconPreview" class="cloakPreview" src="data:," alt="" width="20" height="20">
+                                <button type="button" class="smallButton" id="cloakIconPick" data-i18n="cloak.icon.pick">Pick a picture</button>
+                                <input type="file" id="cloakIconFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                            </span>
+                        </div>
+                    </section>
+                    <section class="settingsGroup musicControls" aria-labelledby="musicHeading">
+                        <h2 id="musicHeading" class="settingsHeading" data-i18n="settings.music.heading">Music</h2>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.music">Background music</strong>
+                                <span class="settingHint" data-i18n="settings.music.hint">Real Minecraft music while you're in the launcher, from the version you've picked: each version plays only the tracks that version had. Only with the Classic Look. Played straight from Mojang's own servers, and it stops when a game starts.</span>
+                                <span class="settingHint musicNoOgg" data-i18n="music.noOgg" hidden>This browser can't play the music.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="musicOn">
+                        </label>
+                        <label class="settingRow musicOptions">
+                            <span><strong data-i18n="settings.music.volume">Volume</strong></span>
+                            <span class="hudRangeRow">
+                                <input type="range" class="hudRange" id="musicVolume" min="0" max="100" step="5" aria-label="Music volume" data-i18n-attr="aria-label:settings.music.volume">
+                                <span class="hudBgValue" id="musicVolumeValue"></span>
+                            </span>
+                        </label>
+                        <div class="settingRow openRow musicOptions">
+                            <span>
+                                <strong data-i18n="settings.music.now">Now playing</strong>
+                                <span class="settingHint" id="musicNow" data-i18n="music.off">Off</span>
+                            </span>
+                            <span class="hudButtons">
+                                <button type="button" class="smallButton" id="musicSkip" data-i18n="settings.music.next">Next track</button>
+                            </span>
+                        </div>
+                    </section>
+                </div>
+                <div class="settingsPane" role="tabpanel" id="settingsPane-ingame" aria-labelledby="settingsTab-ingame" tabindex="0" data-settings-pane="ingame" hidden>
+                    <section class="settingsGroup" aria-labelledby="graphicsHeading">
+                        <h2 id="graphicsHeading" class="settingsHeading" data-i18n="settings.graphics.heading">Graphics</h2>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="settings.graphics">Graphics preset</strong>
+                                <span class="settingHint" data-i18n="settings.graphics.hint">For Eaglercraft 1.8 and 1.12. Set once in each of them the next time you play it, after a copy of your own settings is saved. You can still change anything in the game, and “My previous settings” puts your own back.</span>
+                            </span>
+                            <select id="graphicsChoice" class="settingSelect">
+                                <option value="" data-i18n="settings.graphics.none">Don't change (recommended)</option>
+                                <option value="low" data-i18n="settings.graphics.low">Low (fastest)</option>
+                                <option value="medium" data-i18n="settings.graphics.medium">Medium</option>
+                                <option value="high" data-i18n="settings.graphics.high">High (best looking)</option>
+                                <option value="reset" data-i18n="settings.graphics.reset">My previous settings</option>
+                            </select>
+                        </label>
+                    </section>
+                    <section class="settingsGroup hudControls" aria-labelledby="hudHeading">
+                        <h2 id="hudHeading" class="settingsHeading" data-i18n="hud.heading">In-game overlay</h2>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.hud.show">Show the overlay</strong>
+                                <span class="settingHint" data-i18n="settings.hud.show.hint">Small readouts over the game. Changes reach a running game right away. In a game's own tab, your overlay shortcut (Alt+H unless you changed it) turns it on and off.</span>
+                            </span>
+                            <input type="checkbox" class="switch" data-hud="on">
+                        </label>
+                        <div class="settingRow openRow hudOptions">
+                            <span>
+                                <strong data-i18n="settings.hud.readouts">Readouts</strong>
+                                <span class="settingHint" data-i18n="settings.hud.readouts.hint">Coordinates, facing and speed come from the game's own movement, in 1.8, 1.12 and 1.5 clients (1.14, 1.7, 1.6 and 1.4 should work too). Newer versions try to learn it from your first steps and say "learning…" until then. Ping is the one the server shows in its player list, on 1.8 clients on a server only.</span>
+                                <span class="settingHint hudNoPosition" data-i18n="settings.hud.readouts.noPosition" hidden>The game that's open now can't show them.</span>
+                                <span class="settingHint hudNoPing" data-i18n="settings.hud.readouts.noPing" hidden>The game that's open now can't show ping.</span>
+                            </span>
+                        </div>
+                        <div class="hudPicker hudOptions" data-hud-picker="full"></div>
+                        <div class="settingRow openRow hudOptions">
+                            <span>
+                                <strong data-i18n="hud.layout">Layout</strong>
+                                <span class="settingHint" data-i18n="settings.hud.layout.hint">Corners keeps every readout in one box. Free, Grid and Snap make each one its own piece to drag in Edit layout: anywhere, on a grid, or sticking to the screen's edges and centre and to each other, so they stack into groups. A group stays together and moves with the readout it hangs from. Spots follow the window when it changes size.</span>
+                            </span>
+                            <div class="segmented hudModeChoice" role="radiogroup" aria-label="Overlay layout" data-i18n-attr="aria-label:settings.hud.layout.label">
+                                <label><input type="radio" name="hudMode" value="preset" data-hud="mode"><span data-i18n="hud.mode.preset">Corners</span></label>
+                                <label><input type="radio" name="hudMode" value="free" data-hud="mode"><span data-i18n="hud.mode.free">Free</span></label>
+                                <label><input type="radio" name="hudMode" value="grid" data-hud="mode"><span data-i18n="hud.mode.grid">Grid</span></label>
+                                <label><input type="radio" name="hudMode" value="snap" data-hud="mode"><span data-i18n="hud.mode.snap">Snap</span></label>
+                            </div>
+                        </div>
+                        <div class="settingRow openRow hudOptions hudGridOnly" hidden>
+                            <span><strong data-i18n="settings.hud.gridSize">Grid size</strong></span>
+                            <div class="segmented" role="radiogroup" aria-label="Grid size" data-i18n-attr="aria-label:settings.hud.gridSize">
+                                <label><input type="radio" name="hudGrid" value="s" data-hud="grid"><span data-i18n="hud.size.s">Small</span></label>
+                                <label><input type="radio" name="hudGrid" value="m" data-hud="grid"><span data-i18n="settings.hud.medium">Medium</span></label>
+                                <label><input type="radio" name="hudGrid" value="l" data-hud="grid"><span data-i18n="hud.size.l">Large</span></label>
+                            </div>
+                        </div>
+                        <div class="settingRow openRow hudOptions">
+                            <span>
+                                <strong data-i18n="settings.hud.arrange">Arrange</strong>
+                                <span class="settingHint" data-i18n="settings.hud.arrange.hint">Drag the readouts where you want them; click one to give it its own size and background. In a game, Edit layout is in the game menu too. Esc or Enter is Done.</span>
+                            </span>
+                            <span class="hudButtons">
+                                <button type="button" class="hudEditLayout smallButton" data-i18n="hud.editLayout">Edit layout</button>
+                                <button type="button" class="hudResetLayout smallButton" data-i18n="hud.resetLayout">Reset layout</button>
+                            </span>
+                        </div>
+                        <div class="settingRow openRow hudOptions">
+                            <span><strong class="hudCornerLabel">Position</strong></span>
+                            <div class="segmented hudPosChoice" role="radiogroup" aria-label="Overlay position" data-i18n-attr="aria-label:settings.hud.position.label">
+                                <label><input type="radio" name="hudPos" value="tl" data-hud="pos"><span data-i18n="hud.pos.tl">Top left</span></label>
+                                <label><input type="radio" name="hudPos" value="tr" data-hud="pos"><span data-i18n="hud.pos.tr">Top right</span></label>
+                                <label><input type="radio" name="hudPos" value="bl" data-hud="pos"><span data-i18n="hud.pos.bl">Bottom left</span></label>
+                                <label><input type="radio" name="hudPos" value="br" data-hud="pos"><span data-i18n="hud.pos.br">Bottom right</span></label>
+                            </div>
+                        </div>
+                        <div class="settingRow openRow hudOptions">
+                            <span><strong data-i18n="hud.size">Size</strong></span>
+                            <div class="segmented" role="radiogroup" aria-label="Overlay size" data-i18n-attr="aria-label:settings.hud.size.label">
+                                <label><input type="radio" name="hudSize" value="s" data-hud="size"><span data-i18n="hud.size.s">Small</span></label>
+                                <label><input type="radio" name="hudSize" value="m" data-hud="size"><span data-i18n="hud.size.m">Normal</span></label>
+                                <label><input type="radio" name="hudSize" value="l" data-hud="size"><span data-i18n="hud.size.l">Large</span></label>
+                            </div>
+                        </div>
+                        <label class="settingRow hudOptions">
+                            <span><strong data-i18n="hud.background">Background</strong></span>
+                            <span class="hudRangeRow">
+                                <input type="range" class="hudRange" data-hud="bg" min="0" max="100" step="10" aria-label="Background opacity" data-i18n-attr="aria-label:hud.backgroundOpacity">
+                                <span class="hudBgValue"></span>
+                            </span>
+                        </label>
+                    </section>
+                    <!-- Java servers (js/wisp.js): shown only when config.js WISP_URL names a default Wisp server -->
+                    <section class="settingsGroup" id="javaServers" aria-labelledby="javaServersHeading" hidden>
+                        <h2 id="javaServersHeading" class="settingsHeading" data-i18n="wisp.heading">Java servers</h2>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="wisp.toggle">Java servers (Wispcraft)</strong>
+                                <span class="settingHint" data-i18n="wisp.toggle.hint">Join normal Java Edition servers from Eaglercraft 1.8.8 and 1.12.2 clients, with Wispcraft by Mercury Workshop. Treasure Client has it built in already. Off by default.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="wispOn">
+                        </label>
+                        <div class="wispWarning" role="note">
+                            <strong data-i18n="wisp.warn.title">Before you turn it on</strong>
+                            <ul>
+                                <li data-i18n="wisp.warn.wisp">It connects through a Wisp server run by someone else. That server sees your IP address and which servers you connect to.</li>
+                                <li data-i18n="wisp.warn.microsoft">To join servers that need a Minecraft account, you sign in with Microsoft on Microsoft's own page. We never see your password.</li>
+                                <li data-i18n="wisp.warn.saved">Your sign-in is saved only in this browser, where the games on this site (and their mods) can read it. Sign out in Wispcraft Settings when you're done.</li>
+                                <li data-i18n="wisp.warn.rules">Java servers have their own rules. Some don't allow players from proxies or browsers and may ban you.</li>
+                            </ul>
+                        </div>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="wisp.server">Wisp server</strong>
+                                <span class="settingHint" data-i18n="wisp.server.hint">The default is a public one we don't run. Or use your own (an address that starts with wss://).</span>
+                            </span>
+                            <select id="wispServer" class="settingSelect">
+                                <option value="default" data-i18n="wisp.server.defaultPlain">Default</option>
+                                <option value="custom" data-i18n="wisp.server.custom">Custom wss:// address</option>
+                            </select>
+                        </label>
+                        <label class="field wispCustom" id="wispCustomRow" hidden>
+                            <span class="fieldLabel" data-i18n="wisp.custom">Your Wisp server</span>
+                            <input type="url" id="wispCustom" maxlength="200" autocomplete="off" spellcheck="false" placeholder="wss://wisp.example.com/" inputmode="url">
+                        </label>
+                        <p id="wispStatus" class="settingHint wispStatus" role="status" aria-live="polite"></p>
+                    </section>
+                </div>
+                <div class="settingsPane" role="tabpanel" id="settingsPane-saves" aria-labelledby="settingsTab-saves" tabindex="0" data-settings-pane="saves" hidden>
+                    <section class="settingsGroup" id="gameContent" aria-labelledby="gameContentHeading">
+                        <h2 id="gameContentHeading" class="settingsHeading" data-i18n="settings.content.heading">Texture packs, mods and worlds</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="settings.packs">Texture packs</strong>
+                                <span class="settingHint" data-i18n="settings.packs.hint">Pick packs for each game version, in order, from Modrinth or your own .zip files.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="packsOpen" data-i18n="settings.open">Open</button></span>
+                        </div>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="settings.mods">Mods</strong>
+                                <span class="settingHint" data-i18n="settings.mods.hint">Add mods to EaglerForge and EaglerReborn by link or .js file. At your own risk: mods run their own code in your game.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="modsOpen" data-i18n="settings.open">Open</button></span>
+                        </div>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="settings.worlds">Your worlds</strong>
+                                <span class="settingHint" data-i18n="settings.worlds.hint">Download, back up or restore the worlds your games have saved, or add one from a file.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="worldsOpen" data-i18n="settings.open">Open</button></span>
+                        </div>
+                    </section>
+                    <section class="settingsGroup" id="worldBackups" aria-labelledby="worldBackupsHeading">
+                        <h2 id="worldBackupsHeading" class="settingsHeading" data-i18n="settings.backups.heading">World backups</h2>
+                        <p class="settingHint" data-i18n="settings.backups.hint">Before a newer version opens a world saved by an older one, a copy is kept here (the last 3 for each world). An older version can't open a world once a newer one has saved it. Restore puts a copy back in place of the world, and keeps the world as it is now as one more backup first. Close every game first. Backups stay in this browser only.</p>
+                        <div id="worldBackupsList"></div>
+                        <p id="worldBackupsStatus" class="settingHint" role="status" aria-live="polite"></p>
+                    </section>
+                    <section class="settingsGroup" aria-labelledby="cloudHeading">
+                        <h2 id="cloudHeading" class="settingsHeading" data-i18n="settings.cloud.heading">Cloud saves</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="settings.cloud">Back up to the cloud</strong>
+                                <span class="settingHint" data-i18n="settings.cloud.hint">Keep your profiles, worlds and server list safe and use them on any device.</span>
+                            </span>
+                            <button type="button" class="smallButton soonButton" id="cloudSaves" aria-describedby="cloudHeading"><span class="pixelIcon" data-icon="clock" aria-hidden="true"></span><span data-i18n="settings.comingSoon">Coming soon</span></button>
+                        </div>
+                    </section>
+                    <section class="settingsGroup" id="fileGroup" aria-labelledby="fileHeading">
+                        <h2 id="fileHeading" class="settingsHeading" data-i18n="file.heading">Settings file</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="file.export">Save settings to a file</strong>
+                                <span class="settingHint" data-i18n="file.export.hint">Pick what goes in it, to keep or to use in another browser. Never your worlds, passwords, server logins or anything a game keeps.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="exportOpen" data-i18n="file.exportButton">Save to a file</button></span>
+                        </div>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="file.import">Add settings from a file</strong>
+                                <span class="settingHint" data-i18n="file.import.hint">Shows what the file has first, so you can choose what to use.</span>
+                            </span>
+                            <span class="openButtons">
+                                <button type="button" class="smallButton" id="importOpen" data-i18n="file.importButton">Choose a file</button>
+                                <input type="file" id="importFile" accept=".json,application/json" hidden>
+                            </span>
+                        </div>
+                    </section>
+                </div>
+                <!-- Testing site only, always (Preston, 2026-12-09): overrides and debug info for testers (js/extras.js) -->
+                <div class="settingsPane" role="tabpanel" id="settingsPane-tester" aria-labelledby="settingsTab-tester" tabindex="0" data-settings-pane="tester" hidden>
+                    <section class="settingsGroup" aria-labelledby="testerHeading">
+                        <h2 id="testerHeading" class="settingsHeading" data-i18n="tester.heading">Tester tools</h2>
+                        <label class="settingRow">
+                            <span>
+                                <strong data-i18n="tester.season">Seasonal touch</strong>
+                                <span class="settingHint" data-i18n="tester.season.hint">Show a season now instead of the one for today's date.</span>
+                            </span>
+                            <select id="testerSeason" class="settingSelect">
+                                <option value="" data-i18n="tester.season.auto">By date</option>
+                                <option value="winter" data-i18n="tester.season.winter">Winter (snow)</option>
+                                <option value="spring" data-i18n="tester.season.spring">Spring (petals)</option>
+                                <option value="autumn" data-i18n="tester.season.autumn">Autumn (leaves)</option>
+                                <option value="none" data-i18n="tester.season.none">None</option>
+                            </select>
+                        </label>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="tester.sounds">Test the sounds</strong>
+                                <span class="settingHint" data-i18n="tester.sounds.hint">Plays the click and the notification sound of the look you're using.</span>
+                            </span>
+                            <span class="openButtons">
+                                <button type="button" class="smallButton" id="testerClick" data-i18n="tester.click">Click</button>
+                                <button type="button" class="smallButton" id="testerToast" data-i18n="tester.toast">Notification</button>
+                            </span>
+                        </div>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="tester.tip">Tips</strong>
+                                <span class="settingHint" data-i18n="tester.tip.hint">Shows the tips again on the next load.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="testerTip" data-i18n="tester.reset">Reset</button></span>
+                        </div>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="tester.cache">Offline copy</strong>
+                                <span class="settingHint" data-i18n="tester.cache.hint">Clears the launcher's saved copy of its own files and reloads, to be sure you're on the newest version. Your settings and worlds stay.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" id="testerCache" data-i18n="tester.clear">Clear and reload</button></span>
+                        </div>
+                    </section>
+                    <section class="settingsGroup" aria-labelledby="testerInfoHeading">
+                        <h2 id="testerInfoHeading" class="settingsHeading" data-i18n="tester.info">About this browser</h2>
+                        <dl class="testerInfo" id="testerInfo"></dl>
+                        <div class="openButtons"><button type="button" class="smallButton" id="testerCopy" data-i18n="tester.copy">Copy for a bug report</button></div>
+                    </section>
+                </div>
+                <div class="settingsPane" role="tabpanel" id="settingsPane-privacy" aria-labelledby="settingsTab-privacy" tabindex="0" data-settings-pane="privacy" hidden>
+                    <section class="settingsGroup" aria-labelledby="privacyHeading">
+                        <h2 id="privacyHeading" class="settingsHeading" data-i18n="settings.privacy.heading">Privacy</h2>
+                        <div class="settingRow openRow">
+                            <span>
+                                <strong data-i18n="settings.analytics">Analytics</strong>
+                                <span class="settingHint"><span data-ga="on" data-i18n="settings.analytics.ga" hidden>This site uses Google Analytics to count visits, page views and which games are played. It also keeps</span><span data-ga="off" data-i18n="settings.analytics.own">This site keeps</span> <span data-i18n="settings.analytics.hint">its own stats, using a random id that lasts as long as the tab: your country, browser and system family, device type, screen size group, browser language, launcher settings, the pages you open, banners, notifications and server lists shown or clicked, the game and its build, any crash, and the site you came from with any campaign tag in the link. Your IP address isn't stored, and we never collect your name, email, password, username or chat.</span> <a href="#legal" class="inlineLink" id="privacyLink" data-i18n="consent.privacy">Privacy</a></span>
+                            </span>
+                        </div>
+                        <label class="settingRow switchRow">
+                            <span>
+                                <strong data-i18n="settings.sendStats">Send usage stats</strong>
+                                <span class="settingHint" id="statsHint" data-i18n="settings.sendStats.hint">Our own stats above, from the launcher and its games. Turn off to send none from this browser.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="sendStats" checked>
+                        </label>
+                        <div class="settingRow openRow" data-testers hidden>
+                            <span>
+                                <strong data-i18n="settings.testers">Tester activity</strong>
+                                <span class="settingHint" data-i18n="settings.testers.hint">On this development site, what you do in the launcher is also recorded under the email you signed in with, once you've said OK. Off with "Send usage stats" or Global Privacy Control.</span>
+                            </span>
+                            <button type="button" class="textButton" data-tester-notice-open data-i18n="settings.testers.open">What's recorded</button>
+                        </div>
+                        <label class="settingRow switchRow" id="gaConsentRow" hidden>
+                            <span>
+                                <strong data-i18n="settings.ga">Google Analytics</strong>
+                                <span class="settingHint" data-i18n="settings.ga.hint">Lets Google Analytics count your visits and the games you play. Off: it doesn't load at all.</span>
+                            </span>
+                            <input type="checkbox" class="switch" id="gaConsent">
+                        </label>
+                        <div class="settingRow openRow" data-ad-choices hidden>
+                            <span>
+                                <strong data-i18n="settings.ads">Ads and cookies</strong>
+                                <span class="settingHint" data-i18n="settings.ads.hint">Ads are shown by NitroPay, beside the launcher and never over a game. Change what you agreed to in its consent window.</span>
+                            </span>
+                            <span class="openButtons"><button type="button" class="smallButton" data-i18n="settings.ads.choices">Ad and cookie choices</button></span>
+                        </div>
+                        <div class="settingRow openRow" data-ccpa-row hidden>
+                            <span>
+                                <strong data-i18n="settings.ccpa">Your privacy rights (US)</strong>
+                                <span class="settingHint"><span data-i18n="settings.ccpa.hint">Ads are shown by NitroPay. Opt out of the sale or sharing of your data for ads here:</span> <span data-ccpa-link="1"></span></span>
+                            </span>
+                        </div>
+                    </section>
+                </div>
+                <div class="pageFoot">
+                    <div class="versionLine"><p class="launcherVersion" data-i18n="site.version">v2.1.1</p><span class="stageTag" data-site-stage hidden></span></div>
+                    <button type="button" class="legalLink" data-page="legal" data-i18n="site.legal">Legal</button>
+                    <!-- Guide and What's new on phones, where the sidebar foot is hidden (js/info.js) -->
+                    <div class="infoLinks">
+                        <button type="button" class="legalLink" data-page="guide" data-i18n="guide.link">Guide</button>
+                        <button type="button" class="legalLink newsButton" data-news-open aria-haspopup="dialog"><span data-i18n="news.link">What's new</span><span class="newsDot" data-news-dot hidden></span></button>
+                    </div>
+                    <p class="launcherDisclaimer" data-i18n="site.intro">A fan-made launcher for Eaglercraft browser clients. Each game is the work of its own authors.</p>
+                    <p class="launcherDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="creditsPanel" class="sidePage creditsPage" hidden>
+            <div class="creditsInner">
+                <article class="creditCard">
+                    <img class="creditHead pixelated" src="https://mc-heads.net/avatar/PrestonT500/128" alt="PrestonT500's player head" width="96" height="96" loading="lazy" decoding="async">
+                    <div class="creditText">
+                        <p class="creditRole">Chairman of the Board</p>
+                        <h2 class="creditName">PrestonT500</h2>
+                        <ul class="creditBadges" aria-label="Also" data-i18n-attr="aria-label:credits.also">
+                            <li>Board of Directors</li>
+                            <li>Investor</li>
+                            <li>Finance Manager</li>
+                        </ul>
+                        <a class="creditEmail" data-mail="contact" data-mail-host="prstn.vip">contact at prstn.vip</a>
+                    </div>
+                </article>
+                <hr class="creditDivider">
+                <article class="creditCard">
+                    <img class="creditHead pixelated" src="https://mc-heads.net/avatar/Brickwright_Dev/128" alt="Brickwright_Dev's player head" width="96" height="96" loading="lazy" decoding="async">
+                    <div class="creditText">
+                        <p class="creditRole">Owner</p>
+                        <h2 class="creditName">Brickwright_Dev</h2>
+                        <ul class="creditBadges" aria-label="Also" data-i18n-attr="aria-label:credits.also">
+                            <li>Managing Director</li>
+                            <li>Lead Developer</li>
+                            <li>Head of Design &amp; Planning</li>
+                        </ul>
+                        <p class="creditEmail is-empty" data-i18n="credits.noEmail">No email specified</p>
+                    </div>
+                </article>
+                <article class="creditCard">
+                    <img class="creditHead pixelated" src="https://mc-heads.net/avatar/AdminSevi/128" alt="AdminSevi's player head" width="96" height="96" loading="lazy" decoding="async">
+                    <div class="creditText">
+                        <p class="creditRole">Director</p>
+                        <h2 class="creditName">AdminSevi</h2>
+                        <ul class="creditBadges" aria-label="Also" data-i18n-attr="aria-label:credits.also">
+                            <li>Community Director</li>
+                            <li>Developer</li>
+                            <li>Design &amp; Planning</li>
+                        </ul>
+                        <p class="creditEmail is-empty" data-i18n="credits.noEmail">No email specified</p>
+                    </div>
+                </article>
+            </div>
+            <!-- Every playable game with who made it, who keeps it, its original project, source and licence
+                 (clients.json, js/index.js renderGameCredits). Outside .creditsInner, which the panel's credits replace. -->
+            <section class="gameCredits" id="gameCredits" aria-labelledby="gameCreditsTitle" hidden>
+                <h2 class="creditSectionTitle is-lined" id="gameCreditsTitle" data-i18n="credits.games">Game credits</h2>
+                <p class="gameCreditsIntro" data-i18n="credits.gamesIntro">Each game is the work of its own authors. This is what we could confirm about each one; anything we couldn't confirm says so.</p>
+                <p class="gameCreditDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+                <div class="listSearch" role="search">
+                    <input type="search" id="creditsSearch" class="searchInput" placeholder="Search games, authors or licences" aria-label="Search game credits" data-i18n-attr="placeholder:search.credits;aria-label:search.credits.label" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                </div>
+                <details class="gameCreditsAll" id="gameCreditsAll">
+                    <summary data-i18n="credits.gamesShow">Show every game's credits</summary>
+                    <ul class="gameCreditItems" id="gameCreditsList"></ul>
+                    <p id="creditsEmpty" class="searchEmpty" role="status" data-i18n="search.credits.none" hidden>No games match.</p>
+                </details>
+            </section>
+            <!-- Software the launcher adds to games (js/wisp.js shows it when Java servers is offered) -->
+            <section class="gameCredits softwareCredits" id="softwareCredits" aria-labelledby="softwareCreditsTitle" data-wisp hidden>
+                <h2 class="creditSectionTitle is-lined" id="softwareCreditsTitle" data-i18n="credits.software">Software we add to games</h2>
+                <ul class="gameCreditItems softwareCreditItems">
+                    <li lang="en"><strong>Wispcraft</strong> by Mercury Workshop and its contributors (velzie, Percslol, r58Playz, ayunami2000 and others), ISC License, with epoxy-tls by Mercury Workshop (GNU AGPL 3.0), wisp (MIT), aes-ts by Richard Moore (MIT) and qr by Paul Miller (MIT). Used for Java servers. <a class="inlineLink" href="https://github.com/MercuryWorkshop/wispcraft" target="_blank" rel="noopener noreferrer">Source</a> · <a class="inlineLink" data-wisp-file="LICENSES.txt" data-wisp-blank>Licences</a> · <a class="inlineLink" data-wisp-file="source/wispcraft-64077e4.tar.gz">Wispcraft source we serve</a> · <a class="inlineLink" data-wisp-file="source/epoxy-tls-269cdb4.tar.gz">epoxy-tls source we serve</a></li>
+                </ul>
+            </section>
+            <!-- Phones: the "not official" line even before the game credits load -->
+            <div class="pageFoot creditsFoot"><p class="launcherDisclaimer" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>
+        </section>
+
+        <!-- Guide / FAQ (js/info.js): short answers in collapsible sections, each found by the title-bar search -->
+        <section id="guidePanel" class="sidePage" hidden>
+            <div class="legalInner guideInner">
+                <p class="guideIntro" data-i18n="guide.intro">Short answers to the questions players ask most. Open a section to read it.</p>
+                <!-- Common questions (SEO audit 2026-12-13; Preston: "if we have a guide just turn it to guide & faq").
+                     Plain text in the page, for players and search engines; shown where data-site-role allows. -->
+                <details class="guideSection" id="guide-faq" data-guide data-site-role="testing" hidden>
+                    <summary data-i18n="guide.faq">Common questions</summary>
+                    <div class="guideBody">
+                        <h3 class="guideQ" data-i18n="guide.faq.q0">What is Minecraft Launcher?</h3>
+                        <p data-i18n="guide.faq.a0">Minecraft Launcher puts Eaglercraft clients in one place. Eaglercraft is a version of Minecraft Java Edition made to run in a web browser, so there is nothing to download or install.</p>
+                        <h3 class="guideQ" data-i18n="guide.faq.q1">What can I play?</h3>
+                        <p data-i18n="guide.faq.a1">Clients from Classic, Alpha and Beta up to 1.21, including EaglercraftX 1.8.8, Eaglercraft 1.12.2 and 1.5.2, plus PvP clients and modded builds. Each client has its own page that says who made it and where its source is.</p>
+                        <h3 class="guideQ" data-i18n="guide.faq.q2">Do I need an account?</h3>
+                        <p data-i18n="guide.faq.a2">No. Set a username and a skin on Home, and the launcher remembers them in your browser for every client you play.</p>
+                        <h3 class="guideQ" data-i18n="guide.faq.q3">Does it cost anything?</h3>
+                        <p data-i18n="guide.faq.a3">No. The launcher and every client on it are free to play.</p>
+                        <h3 class="guideQ" data-i18n="guide.faq.q4">Which devices work?</h3>
+                        <p data-i18n="guide.faq.a4">Any up-to-date browser on Windows, macOS, Linux or ChromeOS. Clients marked Mobile friendly also work on phones and tablets.</p>
+                        <h3 class="guideQ" data-i18n="guide.faq.q5">Can I play offline?</h3>
+                        <p data-i18n="guide.faq.a5">Yes, with some clients. Press Details on a client, then Download offline at the bottom, and open the file you get in your browser to play singleplayer without the internet.</p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-play" data-guide>
+                    <summary data-i18n="guide.play">How to play</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.play.1">Pick a version in the sidebar, choose a client from the list next to Play, then press Play. The game opens right here, in your browser. Nothing to install.</p>
+                        <p data-i18n="guide.play.2">Your head next to Play sets the username and skin every client starts with. Press Back to launcher (or Alt+M) to leave a game.</p>
+                    </div>
+                </details>
+                <!-- Offline downloads (both sites since 2026-12-16): the button lives in a client's Details window, not on its row. -->
+                <details class="guideSection" id="guide-offline" data-guide>
+                    <summary data-i18n="guide.offline">Play offline (download a client)</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.offline.1">Some clients can be downloaded as one file, so you can play singleplayer without the internet.</p>
+                        <p><strong data-i18n="guide.offline.where">The download button is inside Details, not on the client's row.</strong></p>
+                        <ol>
+                            <li data-i18n="guide.offline.step1">Open a version in the sidebar.</li>
+                            <li data-i18n="guide.offline.step2">Find the client you want in the list.</li>
+                            <li data-i18n="guide.offline.step3">Press Details on that client.</li>
+                            <li data-i18n="guide.offline.step4">At the bottom of the window that opens, press Download offline.</li>
+                            <li data-i18n="guide.offline.step5">Open the downloaded .html file in your browser to play.</li>
+                        </ol>
+                        <ul class="legalList">
+                            <li data-i18n="guide.offline.noButton">Not every client has a Download offline button. If Details doesn't show one, that client can only be played on the launcher.</li>
+                            <li data-i18n="guide.offline.worlds">Worlds you make in the downloaded file are kept by that browser, separate from your worlds on the launcher.</li>
+                            <li data-i18n="guide.offline.servers">Multiplayer servers still need the internet.</li>
+                            <li data-i18n="guide.offline.keep">Keep the file, for example in your Downloads folder, and open it again whenever you want to play.</li>
+                        </ul>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-pick" data-guide>
+                    <summary data-i18n="guide.pick">Picking a version or client</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.pick.1">Each version has a few clients. Vanilla is the plain game. PvP clients add things like an FPS counter and zoom. Modded clients add new blocks or features. Other holds the rest, like Pocket Edition.</p>
+                        <p data-i18n="guide.pick.2">Some clients come in two builds. WebAssembly is faster in recent Chrome, Edge and Firefox; JavaScript works everywhere. Auto picks the right one for your browser, and you can change it in Settings.</p>
+                        <p data-i18n="guide.pick.3">Press Details on a client to see its builds, sizes, who made it, its licence and its checksum.</p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-servers" data-guide>
+                    <summary data-i18n="guide.servers">Joining a server</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.servers.1">Browser games can't use normal Minecraft addresses. Eaglercraft servers have addresses that start with wss://, like wss://play.example.com. Use the server button next to Play, or Multiplayer inside the game.</p>
+                        <p data-i18n="guide.servers.2">If a server won't connect: check the address starts with wss:// and has no typo, check the server is for your version (most are 1.8), and try again later in case it's down. School and work networks sometimes block game servers.</p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-java" data-guide data-wisp hidden>
+                    <summary data-i18n="guide.java">Java servers (Wispcraft)</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.java.1">Normal Java Edition servers work in Eaglercraft 1.8.8 and 1.12.2 clients once you turn on Java servers in Settings. It's off by default and goes through a Wisp server run by someone else, which sees your IP address and the servers you join.</p>
+                        <p data-i18n="guide.java.2">In the game, open Multiplayer, press Add Server and type the address with java:// in front, like java://play.example.com, then join it. Eaglercraft servers keep their wss:// addresses.</p>
+                        <p data-i18n="guide.java.3">For servers that need a Minecraft account, open Wispcraft Settings at the top of the server list and sign in with Microsoft. You do that on Microsoft's own page, and the sign-in is kept only in this browser. Treasure Client has Wispcraft built in.</p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-worlds" data-guide>
+                    <summary data-i18n="guide.worlds">Your worlds, backups and export</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.worlds.1">Worlds are saved in this browser, on this site. They aren't uploaded anywhere, so clearing your browser's data for this site deletes them.</p>
+                        <p data-i18n="guide.worlds.2">Settings › World backups keeps copies you can restore. The Your worlds page lets you download a world as a file (export), bring one back, or back up to a folder.</p>
+                        <p class="guideActions"><button type="button" class="smallButton" data-guide-click="worldsOpen" data-i18n="guide.worlds.open">Open Your worlds</button></p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-extras" data-guide>
+                    <summary data-i18n="guide.extras">Texture packs, mods and worlds pages</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.extras.1">Settings has three pages: Texture packs (add your own or find them on Modrinth), Mods (for clients that support them) and Your worlds.</p>
+                        <p data-i18n="guide.extras.2" data-site-role="testing" hidden>Mods are code made by other people, with full access to your games and saves. Only add mods from people you trust, and back up your worlds first.</p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-phones" data-guide>
+                    <summary data-i18n="guide.phones">Phones and touch</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.phones.1">Most clients need a keyboard and mouse. Clients marked Mobile friendly were played on phones; others may have touch controls that nobody has tried yet. Details says which.</p>
+                        <p data-i18n="guide.phones.2">Turn your phone sideways to play. Settings can show only the mobile-friendly clients.</p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-keys" data-guide>
+                    <summary data-i18n="guide.keys">Keyboard shortcuts</summary>
+                    <div class="guideBody">
+                        <ul class="legalList guideKeys">
+                            <li><kbd>/</kbd> <span data-i18n="guide.keys.or">or</span> <kbd>Ctrl</kbd>+<kbd>K</kbd>: <span data-i18n="guide.keys.search">search the launcher</span></li>
+                            <li><kbd>Alt</kbd>+<kbd>M</kbd>: <span data-i18n="guide.keys.menu">open the game menu while playing</span></li>
+                            <li><kbd>Alt</kbd>+<kbd>H</kbd>: <span data-i18n="guide.keys.hud">turn the in-game overlay on or off</span></li>
+                            <li data-site-role="testing" hidden><kbd>?</kbd>: <span data-i18n="guide.keys.all">see and change every shortcut</span></li>
+                            <li><kbd>Esc</kbd>: <span data-i18n="guide.keys.close">close a window, menu or search</span></li>
+                            <li><kbd>Ctrl</kbd>+<span data-i18n="guide.keys.clickPlay">click Play: open the game in a new tab</span></li>
+                        </ul>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-storage" data-guide>
+                    <summary data-i18n="guide.storage">What's stored and how to clear it</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.storage.1">Your settings, profiles, favourites, worlds and backups stay in this browser. To clear them, delete this site's data in your browser's settings. That also deletes your worlds, so download the ones you want to keep first.</p>
+                        <p class="guideActions"><button type="button" class="smallButton" data-page="legal" data-i18n="guide.storage.legal">See the full list on the Legal page</button></p>
+                    </div>
+                </details>
+                <details class="guideSection" id="guide-domain" data-guide>
+                    <summary data-i18n="guide.domain">Your own domain</summary>
+                    <div class="guideBody">
+                        <p data-i18n="guide.domain.1">You can run a mirror of this launcher on a domain you own, for free: Settings › Use your own domain.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section id="legalPanel" class="sidePage" lang="en" hidden>
+            <div class="legalInner">
+                <section class="legalNotice" id="legal" aria-label="Legal and privacy">
+                    <p class="legalLangNote" id="legalLangNote" data-i18n="legal.englishCounts" hidden>This page is in English. The English version is the one that counts.</p>
+                    <p class="legalDisclaimer">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+                    <p>Minecraft is a trademark of Mojang Synergies AB. Minecraft Launcher is an independent fan project. Mojang and Microsoft are not. Contact: <span data-legal-contact>see the Credits page</span>.</p>
+                    <p><strong>We only host the games.</strong> We didn't make any of them: each one is the work of its own authors (named next to it), and we don't claim them as ours. Our only changes add launcher features (your profile, shared worlds) and remove old tracking code.</p>
+                    <h3 class="legalSubheading">Copyright and takedowns</h3>
+                    <p>If you own the rights to something here, or act for someone who does, and want it removed, contact <span data-legal-contact>one of the people with an email on the Credits page</span>. Say what it is, where you found it on this site, and that you own it or act for the owner. We review every request and remove valid ones quickly: a single game can be turned off for everyone at once, and its files are then deleted. If you think something was removed by mistake, tell us the same way.</p>
+                    <p>Copyright notices (DMCA and similar): <span data-copyright-contact>one of the people with an email on the Credits page</span>.</p>
+                    <details class="legalSources">
+                        <summary>Every game here, with who made it, its source and licence</summary>
+                        <p>"None stated" means the source the game comes from has no licence file. "Not confirmed" means we couldn't confirm it from the game or its source.</p>
+                        <div id="legalSources" hidden></div>
+                    </details>
+                    <h3 class="legalSubheading">Privacy</h3>
+                    <p><strong>The short version.</strong> You don't need an account here, and we never ask for your password. Your worlds, skins and settings stay in your own browser. We count things like which games get played, but not who you are, and you can turn that off in Settings. Games you play may talk to their own servers, and servers you join can see your address, like any website. If something here worries you, ask a parent or <span data-legal-contact>the contact on the Credits page</span>.</p>
+                    <ul class="legalList">
+                        <!-- LEGAL-DRAFT block 2: name and email from Preston (2026-12-06). Add a postal address (a P.O. box is fine) and a phone line when he has them. -->
+                        <li><strong>Who is responsible.</strong> This site is run by Preston Truong (<a class="inlineLink" data-mail="preston" data-mail-host="prstn.vip">preston at prstn.vip</a>). He decides what's collected here and why.</li>
+                        <li>No accounts, and we never ask for or see passwords. Your profiles, skins, settings and worlds are saved only in your own browser. Clearing site data deletes them.</li>
+                        <li>"Use the skin from this Java account", and looking up a Java name in the wardrobe, asks playerdb.co and mc-heads.net for that name's skin. Player heads are loaded from mc-heads.net.</li>
+                        <li><strong>Featured servers on Home.</strong> While Home is open, your browser asks each server listed under Featured servers for its status (players online and its message), at most once a minute, at the server's own address. Those servers aren't run by us: they see your IP address and browser, as when you join them, and nothing else about you is sent. A link with <code>?join=</code> only fills in a server's address: nothing connects until you press Join.</li>
+                        <li id="legalWisp" data-wisp hidden><strong>Java servers (Wispcraft), off by default.</strong> Only if you turn on Java servers in Settings, a game you then start (Eaglercraft 1.8.8 and 1.12.2 clients) also runs Wispcraft, by Mercury Workshop, from our own copy on this site. It connects through the Wisp server picked there: the default one, which we don't run (<span data-wisp-host>a public Wisp server</span>), or your own. That server sees your IP address and which servers you connect to (also an Eaglercraft server address that doesn't answer directly, which Wispcraft tries again through it), and the name you join with, which is sent before a server's encryption starts. On servers without that encryption (offline-mode servers) it can see everything, chat included. Signing in happens on Microsoft's own page (microsoft.com/link), and Wispcraft then talks to Microsoft, Xbox and Mojang sign-in and session servers (login.microsoftonline.com, user.auth.xboxlive.com, xsts.auth.xboxlive.com, api.minecraftservices.com, sessionserver.mojang.com) through the Wisp server, encrypted end to end in your browser, so the Wisp server can't read them. It looks up Java server addresses at Cloudflare's DNS (cloudflare-dns.com) the same way, loads player skins and capes from crafthead.net and sessionserver.mojang.com, and its settings window loads fonts from Google Fonts (fonts.googleapis.com). If something a game loads from another site fails, Wispcraft tries it again through the Wisp server, never for this site or Google Analytics. Wispcraft keeps in this browser's storage, on the games' address: the Microsoft and Minecraft sign-in tokens of each account you add (<code>wispcraft_accounts</code>), the last one used (<code>wispcraft_last_used_account</code>), a Wisp server you type in its own settings (<code>wispcraft_wispurl</code>), and that you've seen its About page or its warning (<code>seen_about</code>, <code>disclaimer_accepted</code>). Other games on this site, and their mods, could read those tokens: remove an account in Wispcraft Settings when you're done. We never see your password or those tokens, and nothing about this goes to our stats or Google Analytics. Java servers have their own rules and some ban players who join through a proxy.</li>
+                        <li><strong>Popular clients on Home</strong> come from our own stats below: the clients played most here in the last 30 days, added up. Only that list is sent to browsers, nothing about any player.</li>
+                        <li data-google-fonts hidden>The page's text font comes from Google Fonts, so Google sees your IP address and browser when the page loads (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a>).</li>
+                        <li><strong>Our own stats.</strong> We don't use cookies for them. Your browser keeps a random id for this tab only, in sessionStorage (gone when you close the tab). If your session is one of those the site samples (a share set by us, up to all of them), it sends, when the launcher opens, every 10 minutes while the tab is visible and once more when you leave the page, that id with the pages you open, banners, notifications and server lists shown or clicked, the game and its build, and any crash. The first message also has the site that sent you (domain only, like example.com), any simple campaign tag in the link (utm_source, utm_medium and utm_campaign, lowercased; anything longer or with other characters is left out), your screen size group, browser language and launcher settings. Our host Cloudflare adds your country, worked out from your IP address, and we add browser and system family and device type, worked out from what your browser says it is. Your browser also sends how many seconds the page was visible since its last message (time on the page). <span data-site-role="testing" hidden>On the development site, your messages also say which clients you starred or unstarred since the last one (client ids only, never your list as a whole). We keep only a total per client, which every visitor of that site can see as a favourite count next to each client, and daily counts of stars and unstars.</span> We don't store your IP address; Cloudflare processes it to deliver the site. Because the id ties one tab's records together, this is pseudonymous data. Per-tab records are deleted within about 70 minutes of the tab's last message; after that only daily totals are kept, for 400 days. We do this for our legitimate interest in knowing how the site is used. Turn it off any time with "Send usage stats" in <a href="#settings" class="inlineLink" id="legalStatsLink">Settings</a>; a browser with Global Privacy Control on sends none.</li>
+                        <li id="legalTesters" data-testers hidden><strong>Tester activity (this private development site only).</strong> Here, and only after you press OK on the notice shown on your first visit, we also record, for each tester: how often you visit and which launcher pages you open, which games you play and for how long, when you were last active, and four launcher settings (look, graphics preset, game build choice, and whether the in-game overlay is on). It is linked to the email you signed in with through Cloudflare Access, which the site checks itself; we store a one-way hash of that email, not the email. We never record your password, chat, game username, skin, profile names, servers you join, worlds, full web addresses, IP address or browser details. Only the site's owner, and staff they give permission to see tester activity in the admin panel, can see it. It's kept for 30 days and then deleted automatically. To have yours deleted sooner, ask through the contact below; staff who can delete it remove all of yours at once, and the admin panel's log may note who deleted a tester's activity and when (never what it was). Nothing is recorded while "Send usage stats" is off or your browser sends Global Privacy Control. We do this for our legitimate interest in running the test, which you joined. <button type="button" class="inlineLink" data-tester-notice-open>Show the notice again</button></li>
+                        <li data-ga="on" hidden><strong>Google Analytics.</strong> We also use Google Analytics, which sets cookies to count visits, page views and which games are played. It also gets: which address you're on (and whether it's one of the launcher's own domains), whether your browser can run WebAssembly and has a touchscreen, what you type in a search box (up to 60 characters), which client you press Play on or share a link to, links you open, which of these settings you change (shown clients, mobile-only, in-launcher play, keep-alive, build, graphics), a game's start, how long it took to load, its crashes, whether a touchscreen was used, and on the Texture packs, Mods and Your worlds pages which packs you add from Modrinth (the pack's name; uploads only as "an upload"), whether a mod was added by link or file, and world downloads, imports and restores. Never your username, skin, chat, servers, or a mod's or world's name. Google signals and ad personalisation are off. <span data-consent="eu" hidden>In the EEA, the UK and Switzerland it only loads if you accept, and you can change your choice in Settings.</span><span data-consent="off" hidden>It loads for every visitor. To opt out, block cookies for this site or use <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google's opt-out add-on</a>.</span> The games load it only where the launcher does, once the launcher has opened in this browser; a game opened directly before that doesn't. Google keeps this event data for 2 months, then deletes it; totals already counted (like "visits per day") stay. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</li>
+                        <li data-ads="on" hidden><strong>Ads.</strong> Ads are shown by NitroPay and its ad partners, beside the launcher and never over a game. <span data-ads-np hidden>We ask our ad provider for non-personalised ads (picked by the page, not by a profile of you); that request goes to Google's ad system, and NitroPay's other ad partners may not follow it. </span>To show, count and limit ads and to stop fraud, NitroPay and its partners can use cookies or similar storage and see your IP address and browser. In the EEA, the UK and Switzerland, NitroPay's consent window asks you first.<span data-ga="on" hidden><span data-ga-cmp hidden> Where that window also covers Google Analytics, Google Analytics follows the choice you make there; otherwise the launcher's own choice applies.</span></span> <span data-ad-choices hidden>Change your choices any time: <button type="button" class="inlineLink">Ad and cookie choices</button>.</span> <span data-ccpa-link="1"></span> See <a href="https://nitropay.com/privacy/" target="_blank" rel="noopener noreferrer">NitroPay's privacy policy</a>.</li>
+                        <li>Our hosting providers (Cloudflare and GitHub) see the requests your browser makes, like any website's host (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>). <span data-ads="off">We don't sell or share data with anyone else.</span><span data-ads="on" hidden>Apart from the ads above, we don't share data with anyone else, and we never sell it.</span></li>
+                        <!-- LEGAL-DRAFT block 5: confirm Cloudflare's and Google's current Data Privacy Framework listings before launch -->
+                        <li><strong>Where data goes.</strong> Our hosts (Cloudflare)<span data-ga="on" hidden> and Google</span> are in the United States, so what they receive is handled there. They take part in the EU-US Data Privacy Framework and use the European Commission's standard contract clauses for transfers from the EEA, the UK and Switzerland.</li>
+                        <li><strong>Why we may do this.</strong> Our own stats: our legitimate interest in knowing how the site is used, and you can turn them off. In the UK, our own stats are statistics about how the site is used, which the law allows without asking first, as long as you can turn them off (you can, in Settings).<span data-ga="on" hidden><span data-consent="eu" hidden> Google Analytics: your consent in the EEA, the UK and Switzerland, elsewhere our legitimate interest in knowing how the site is used.</span><span data-consent="off" hidden> Google Analytics: it loads for every visitor, for our legitimate interest in knowing how the site is used; you can opt out as said above.</span></span><span data-ads="on" hidden> Ads: your consent through NitroPay's consent window in the EEA, the UK and Switzerland, elsewhere our legitimate interest in paying for the site.</span></li>
+                        <li><strong>Your choices.</strong> You can ask what we hold about you, ask us to delete it, or object, through the contact below. Our stats don't name you and the id is gone when you close the tab, so usually there's nothing we could find. Clearing this site's data in your browser deletes everything stored on your device. If you're unhappy with how we handle your data, tell us first. You can also complain to your data protection authority: in the UK the Information Commissioner's Office (<a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer">ico.org.uk</a>), in the EU the authority in your country.</li>
+                        <li><strong>Children.</strong> This site isn't aimed at children under 13; if you're under 13, ask a parent before using it. We use what we collect only to run the site: to count visits and games, find and fix crashes, and keep it working and safe. We don't use it to show ads, don't build a profile of anyone, and don't sell or share it for those purposes.<span data-ga="on" hidden> Google Analytics is set so Google can't use this data for its own advertising.</span></li>
+                        <li>Questions or a request about your data: <span data-legal-contact>one of the people with an email on the Credits page</span>.</li>
+                    </ul>
+                    <h3 class="legalSubheading">Cookies and storage on your device</h3>
+                    <ul class="legalList">
+                        <li><strong>Cookies.</strong> We set none ourselves. <span data-ga="on" hidden>Google Analytics sets <code>_ga</code> and <code>_ga_…</code><span data-consent="eu" hidden> (where consent is needed, only after you accept)</span>. </span><span data-ads="on" hidden>NitroPay and its ad partners set their own, for ads and for remembering your consent choice. </span>Our host Cloudflare may set a security cookie (like <code>__cf_bm</code>)<span data-site-role="testing" hidden>, and on this development site a sign-in cookie (<code>CF_Authorization</code>)</span>.</li>
+                        <li><strong>Local storage</strong> (kept until you clear site data; needed for the launcher to work): your profiles and skins (<code>xl-profiles</code>), the skins you keep in the wardrobe and the last few you used (<code>xl-wardrobe</code>: their names, the skin pictures and arm width; never sent anywhere), settings (<code>xl-settings</code>, <code>xl-hud</code>, <code>xl-gfx</code>, <code>xl-look</code> (which look you picked; without it you get New Look, the default), <code>xl-wisp</code> (Java servers on or off, and a Wisp server you typed), <code>xl-build-…</code>, <code>xl-nosupport-…</code>, and <code>xl-mods-noted</code>, set only if you tick "Don't show this again" on the warning about mods), where you were (<code>launcher</code>, <code>selected-…</code>, <code>xl-sidebar</code>, <code>xl-welcomed</code>), the site's name and icon as last shown, so they don't flicker on reload (<code>xl-brand</code>), banners and notifications you closed (<code>bannersDismissed</code>, <code>noticesDismissed</code>), the server list given to the games (<code>xl-servers</code>), your favourites, the last clients you played and the servers you pinned (<code>xl-favs</code>, <code>xl-recent</code>, <code>xl-servers-pinned</code>), your theme and animation choice (<code>xl-theme</code>, <code>xl-motion</code>), your language, if you picked one in Settings (<code>xl-lang</code>; the language files come from this site), your shortcuts (<code>xl-keys</code>; a game started from here gets a copy in its link, kept on the games' own address as <code>xl-keys-game</code>), your saved setups (<code>xl-setups</code>: the names you gave them and copies of the settings above), <span data-site-role="testing" hidden>the tab disguise if you turn it on (<code>xl-disguise</code>: the title and icon shown on the tab, with your own picture made small if you pick one; it goes only into the link of a game you start from here, so that game's tab shows it too), </span>and your privacy choices (<code>xl-consent</code>, <code>xl-stats</code>, <code>xl-ga</code>, which tells the games whether they may load Google Analytics: only when it says on, set when the launcher loads it itself<span data-testers hidden>, and <code>xl-tester-notice</code>, which remembers you pressed OK on the tester notice</span>). Save to a file in Settings makes a file on your device only; nothing is sent. A setup file holds your launcher settings, overlay layout, theme and shortcuts, never your player name, skin, worlds or privacy choices. A settings file holds only the parts you tick, and your player names and skins only if you tick them (the same goes for the skins in your wardrobe). Adding a file only changes those settings. The games keep their own worlds, settings and saves in local storage and IndexedDB (with a graphics preset, a copy of a game's settings from before it, <code>xl-bak-g-…</code>, and which preset was applied, <code>xl-gfx-…</code>; for games that keep their server list in their own settings, which of the given servers were added, <code>xl-servers-given:…</code>, and a copy of those settings from before the first one was added, <code>xl-bak-s-…</code>), and world backups in IndexedDB (<code>xl-world-backups</code>, see World backups in Settings). <span data-site-role="testing" hidden>On the development site, <code>xl-worlds-cross</code> (on the games' address) remembers, for each world saved by another version, whether you chose to open it in a game or keep it out; Ask again on the Your worlds page clears it. On the development site, a backup is also made before a game opens a world saved by another version, older or newer, and before a world is copied to another version on the Your worlds page. On the development site, which of your favourites this browser has already told the site about (<code>xl-favs-told</code>: client ids only), so each star or unstar is counted once.</span> If you use Back up to a folder on the worlds page, the browser's permission to that folder is kept in IndexedDB (<code>xl-folder</code>, not its path) and the last run in <code>xl-folder-backup</code> (folder name, date and how many worlds); the files go only to the folder you pick. They also note which game last saved each of their settings (<code>xl-ls-owner</code>), so settings can later be kept apart per version. Texture packs you add are kept in IndexedDB (<code>xl-packs</code>), with your chosen order per version (<code>xl-packs-on:…</code>), the sources you turned on or off and the last version you looked at (<code>xl-packs-sources</code>, <code>xl-packs-family</code>), and which packs the launcher put into each game (<code>xl-packs-own:…</code>), so it only ever removes its own. On the launcher's own domains, <code>xl-own-domain</code> notes that, so the games there say so to Google Analytics. <span data-site-role="testing" hidden>Mods you add on the Mods page go where the games keep their own mod lists (<code>ml::Mods</code>, <code>pl::plugins</code> and IndexedDB <code>EF_MODS</code>), with a note of which ones you added there (<code>xl-mods-own:…</code>) and the last tab you looked at (<code>xl-mods-loader</code>); the domain you typed on the "Use your own domain" page (<code>xl-domain-setup</code>), so you can come back and check it (that page sends the domain, and nothing about you, to this site and Cloudflare to set it up); a mod added by link is downloaded once from that link by the Mods page and kept in this browser like an uploaded file, with a note of its link, a fingerprint (SHA-256) and the date (<code>xl-mods-pins</code>); Check for update downloads it from that link again. Mods added before then by link are still downloaded by the game each time it starts.</span><span data-site-role="main">The domain you typed on the "Use your own domain" page (<code>xl-domain-setup</code>), so you can come back and check it (that page sends the domain, and nothing about you, to this site and Cloudflare to set it up).</span> The Classic look, if you pick it in Settings, loads its Minecraft-style font from fonts.cdnfonts.com, which sees your address and browser as any website does. Background music, if you turn it on (<code>xl-music</code> keeps on or off and the volume), plays the tracks straight from Mojang's own server (resources.download.minecraft.net), so Mojang sees your browser ask for them (your address and browser, without the page you came from), as when the real game downloads its music; nothing else about you is sent. In a browser that can't play those files itself (some Safari versions), this site fetches the track from Mojang for you instead (Mojang then sees our server, not you) and your browser turns it into sound on your device. The in-game overlay's readouts stay on your screen: the battery, memory and device readouts (battery level, memory, processor cores, screen size) are off unless you turn them on, are read by your browser only while they're on, and are never sent anywhere. Treasure Client, if you play it, shares cosmetics with its own server (tc-cosmetics.arjuntxca00.workers.dev, run by the Treasure Client team on Cloudflare, not by us): it sends your in-game name and your chosen cosmetics, and the names of players you can see so it can show theirs, and that server sees your address, as any website does. Its published code says it keeps only names, cosmetics and a key hash; the key that protects your name is kept in your browser (<code>tccos_key_…</code>). In its WebAssembly build, joining a Java server goes through a third-party proxy (anura.pro), and signing in with Microsoft there keeps that sign-in in this browser's storage for the game site (<code>wispcraft_accounts</code>). We don't run or control either. Minecraft S-SP, if you play it, has its own radio and video features: when you use them it plays streams from the internet radio and video services it names (for example nightride.fm or Invidious), which see your address as any website does; we don't run or control those either. Some games also contact servers of their own when they start: games built on EaglercraftX check the public shared-world relays (relay.deev.is, relay.lax1dude.net, relay.shhnowisnottheti.me); LunaClientX contacts lunaclient.glitch.me, Resent Client's WebAssembly build api.resentclient.com, ModernClient modernclient.online, TuffClient raw.githubusercontent.com, and Eaglercraft 1.9.4 its update servers (update.temuzx.xyz, update.eagler.xyz, update.hoosiertransfer.xyz); the WebAssembly builds of Resent and Treasure load fonts from Google Fonts. Those servers see your address and browser as any website does; we don't run or control them. Searching for packs on the Texture packs page sends your search words to Modrinth, and a pack you pick is downloaded from Modrinth; nothing else about you is sent. When games run on their own address, a cookie for this site's domain, <code>xl-priv</code>, carries only your off switches (no Google Analytics, no usage stats) to them and holds nothing else, <code>xl-migrated</code> remembers that your worlds were moved there, and <code>xl-moving</code> which worlds a move is still copying (gone once it's done).</li>
+                        <li><strong>Session storage</strong> (deleted when you close the tab): our stats (<code>xl-beat-session</code>, <code>xl-beat-facts</code>, <code>xl-beat-seen</code>) and a server to join (<code>xl-join</code>, removed once used).</li>
+                        <li id="legalInfo"><strong>What's new and game warnings</strong> (local storage, kept until you clear site data): the date of the newest What's new entry you've seen, so the dot on its button only shows for newer ones (<code>xl-news-seen</code>), and which games' warnings you've already been shown before playing them (<code>xl-warned</code>). Nothing is sent. Pocket Edition 0.7.2, if you play it, looks up skins by player name at Mojang's api.mojang.com and sessionserver.mojang.com. Eaglercraft 1.14.4 has its own "Socials" login (friends and messages) run by the game's author at git.eymenwsmc.site: if you use it, your username and password go to that server, which we don't run or control, and if you tick Remember Me the game keeps them in this browser's storage, where other games on this site could read them.</li>
+                    </ul>
+                    <!-- LEGAL-DRAFT block 8: change this date (and datetime) whenever how data is handled changes, and on launch day -->
+                    <p class="legalUpdated">Last updated: <time datetime="2026-12-08">8 December 2026</time>. When we change how we handle data, we change this date and say so on the launcher's home page for 30 days.</p>
+                </section>
+            </div>
+        </section>
+
+        <footer class="gameSelection">
+            <!-- Phones only (the sidebar's foot is hidden there): under Play and Installations -->
+            <p class="barDisclaimer" lang="en" data-i18n="site.notAffiliated">Not affiliated with Mojang or Microsoft.</p>
+            <div class="dropdown">
+                <button type="button" id="dropdownSelector" class="dropdownSelector" aria-haspopup="listbox" aria-expanded="false" aria-controls="dropdn">
+                    <img id="gameicon" src="./assets/block.png" alt="">
+                    <span class="versionText">
+                        <strong id="gametitle"></strong>
+                        <span id="gameversion"></span>
+                    </span>
+                    <svg class="dropdownIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 15l6 -6l6 6" />
+                    </svg>
+                </button>
+                <div id="dropdn" class="dropdownMenu" role="listbox" hidden></div>
+            </div>
+            <button type="button" id="playbutton" class="playButton" data-i18n="play.button">Play</button>
+            <button type="button" id="joinServerButton" class="joinServerButton" title="Join a server" aria-label="Join a server" data-i18n-attr="title:join.title;aria-label:join.title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/></svg>
+            </button>
+            <div id="profilePopover" class="profilePopover" role="dialog" aria-labelledby="profileHeading" hidden>
+                <h2 id="profileHeading" class="settingsHeading" data-i18n="profile.heading">Profile</h2>
+                <p class="profileIntro" id="profileIntro" data-i18n="profile.intro" hidden>Pick the username and skin you'll have in every client. You can change them any time from your head next to PLAY.</p>
+                <div class="profileList" id="profileList" role="group" aria-label="Saved profiles" data-i18n-attr="aria-label:profile.saved"></div>
+                <div class="profileEditor">
+                    <img id="profilePreview" class="profilePreview pixelated" src="https://mc-heads.net/avatar/MHF_Steve/64" alt="" width="80" height="80" loading="lazy" decoding="async">
+                    <div class="profileFields">
+                        <label class="field">
+                            <span class="fieldLabel" data-i18n="profile.username">Username</span>
+                            <input type="text" id="profileName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Steve">
+                            <span class="settingHint" id="profileNameHint" data-i18n="profile.nameHint">Letters, numbers and _ only, up to 16.</span>
+                        </label>
+                        <label class="checkRow">
+                            <input type="checkbox" id="profileJavaSkin">
+                            <span data-i18n="profile.javaSkin">Use the skin from this Java account</span>
+                        </label>
+                        <span class="settingHint" id="javaSkinHint" hidden></span>
+                        <fieldset class="skinChoice" id="skinChoice">
+                            <label class="field">
+                                <span class="fieldLabel" data-i18n="profile.skin">Skin</span>
+                                <select id="profileSkin">
+                                    <option value="0">Default Steve</option>
+                                    <option value="1">Default Alex</option>
+                                    <option value="2">Tennis Steve</option>
+                                    <option value="3">Tennis Alex</option>
+                                    <option value="4">Tuxedo Steve</option>
+                                    <option value="5">Tuxedo Alex</option>
+                                    <option value="6">Athlete Steve</option>
+                                    <option value="7">Athlete Alex</option>
+                                    <option value="8">Cyclist Steve</option>
+                                    <option value="9">Cyclist Alex</option>
+                                    <option value="10">Boxer Steve</option>
+                                    <option value="11">Boxer Alex</option>
+                                    <option value="12">Prisoner Steve</option>
+                                    <option value="13">Prisoner Alex</option>
+                                    <option value="14">Scottish Steve</option>
+                                    <option value="15">Scottish Alex</option>
+                                    <option value="16">Developer Steve</option>
+                                    <option value="17">Developer Alex</option>
+                                    <option value="18">Herobrine</option>
+                                    <option value="custom" data-i18n="profile.skin.custom">Custom skin (upload)</option>
+                                </select>
+                            </label>
+                            <div class="customSkin" id="customSkinBox" hidden>
+                                <label class="fileButton">
+                                    <input type="file" id="profileSkinFile" accept="image/png">
+                                    <span data-i18n="profile.skin.choose">Choose skin PNG</span>
+                                </label>
+                                <span class="settingHint" id="customSkinHint" data-i18n="profile.skinHint">64×64 or 64×32 PNG.</span>
+                                <div class="segmented" role="radiogroup" aria-label="Arm width" data-i18n-attr="aria-label:profile.armWidth">
+                                    <label><input type="radio" name="profileModel" value="0" checked><span data-i18n="profile.classic">Classic</span></label>
+                                    <label><input type="radio" name="profileModel" value="1"><span data-i18n="profile.slim">Slim</span></label>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <!-- The skin wardrobe (js/wardrobe.js): outside the fieldset, so it still opens while the Java skin is on -->
+                        <div class="wardrobeOpenRow">
+                            <button type="button" class="smallButton" id="profileWardrobe" aria-haspopup="dialog" data-i18n="wardrobe.open">Wardrobe</button>
+                            <span class="settingHint" data-i18n="wardrobe.openHint">Your saved skins, to swap in one click.</span>
+                        </div>
+                    </div>
+                </div>
+                <label class="settingRow switchRow">
+                    <span>
+                        <strong data-i18n="profile.enabled">Use this profile in clients</strong>
+                        <span class="settingHint" data-i18n="profile.enabled.hint">Clients start with this name and skin and go straight to the title screen. Turn off to set them in each client instead.</span>
+                    </span>
+                    <input type="checkbox" class="switch" id="profileEnabled" checked>
+                </label>
+                <div class="profileDeleteRow" id="profileDeleteRow" hidden>
+                    <button type="button" class="textButton dangerText" id="profileDelete" data-i18n="profile.delete">Delete this profile</button>
+                </div>
+                <div class="profileActions" id="profileWelcomeActions" hidden>
+                    <button type="button" class="textButton" id="profileSkip" data-i18n="profile.skip">Skip for now</button>
+                    <button type="button" class="smallPlayButton" id="profileSave" data-i18n="profile.save">Save</button>
+                </div>
+            </div>
+            <button type="button" id="playerChip" class="playerChip" title="Change username and skin" data-i18n-attr="title:profile.change" aria-haspopup="dialog" aria-expanded="false" aria-controls="profilePopover">
+                <img id="playerHead" class="pixelated" src="https://mc-heads.net/avatar/MHF_Steve/64" alt="" width="40" height="40">
+                <span id="playerName" data-i18n="home.noName">Set username</span>
+            </button>
+        </footer>
+    </main>
+
+    <script>window.XL_I18N && XL_I18N.lang !== 'en' && XL_I18N.apply(document);   // another language: fill the page before index.js draws</script>
+    <script src="./js/server-status.js?v=7ed2f921e63b"></script>
+    <script src="./js/index.js?v=7ed2f921e63b"></script>
+    <script src="./js/look.js?v=7ed2f921e63b"></script>
+    <script src="./js/tips.js?v=7ed2f921e63b"></script>
+    <script src="./js/wardrobe.js?v=7ed2f921e63b"></script>
+    <script src="./js/wisp.js?v=7ed2f921e63b"></script>
+    <script src="./js/legal.js?v=7ed2f921e63b"></script>
+    <script src="./js/world-backups.js?v=7ed2f921e63b"></script>
+    <script src="./js/info.js?v=7ed2f921e63b"></script>
+    <script src="./js/extras.js?v=7ed2f921e63b"></script>
+</body>
+</html>

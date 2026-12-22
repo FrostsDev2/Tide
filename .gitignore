@@ -1,0 +1,15 @@
+node_modules/
+data/
+.tmp-*
+.freebuff/
+.cloud-attachments/
+*.log
+
+# Server and proxy files stay local only (not part of this static front end).
+server.js
+proxy/
+admin.html
+package.json
+package-lock.json
+start-server.cmd
+sw.js
