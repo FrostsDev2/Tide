@@ -104,6 +104,7 @@
     <div id="siteNotices" class="siteNotices" role="region" aria-label="Notifications" data-i18n-attr="aria-label:site.notifications" aria-live="polite" hidden></div>
     <div id="gameOverlay" class="gameOverlay" hidden>
         <div id="gameFrameHolder" class="gameFrameHolder"></div>
+        <div id="gameBootNote" class="gameBootNote" role="status"><span class="gameBootSpin" aria-hidden="true"></span><span>First boot can take a little while. Loading Minecraft…</span></div>
         <p class="rotateHint" data-i18n="game.rotate">Turn your phone sideways to play.</p>
         <div class="gameMenu" id="gameMenu">
             <button type="button" class="gameMenuToggle" id="gameMenuToggle" aria-label="Game menu" data-i18n-attr="aria-label:game.menu" aria-expanded="false" aria-controls="gameMenuItems" aria-keyshortcuts="Alt+M">
@@ -304,6 +305,7 @@
                 <div class="playHero">
                     <img id="heroTitle" class="heroTitle" src="./assets/eaglercraft-title-1000.webp" alt="Eaglercraft" width="1000" height="144" fetchpriority="high" draggable="false">
                     <button type="button" id="featuredHint" class="featuredHint" hidden><span data-i18n="play.featured">News &amp; Featured</span></button>
+                    <p class="firstBootHint">First time playing? The first boot of Minecraft can take a little while to load.</p>
                 </div>
             </div>
             <section id="siteFeatured" class="siteFeatured" aria-labelledby="featuredHeading" hidden>

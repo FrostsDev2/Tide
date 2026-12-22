@@ -4688,8 +4688,11 @@ function openGame(link, game, fromAddress, joining) {
     frame.allow = 'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write';
     frame.setAttribute('allowfullscreen', '');
     frame.dataset.link = link;
+    const bootNote = document.getElementById('gameBootNote');
+    if (bootNote) bootNote.hidden = false;   // first boot takes a while: say so until the game has loaded
     frame.src = link;
     frame.addEventListener('load', () => {
+        if (bootNote) bootNote.hidden = true;
         frame.focus();
         // The game page is on this domain: Alt+M reaches the launcher from inside it too (gameMenuKey)
         try {
@@ -4729,6 +4732,8 @@ async function closeGame() {
     hudFrameEdits = false;
     renderHudControls();
     forgetJoin();
+    const bootNote = document.getElementById('gameBootNote');
+    if (bootNote) bootNote.hidden = true;
     gameOverlay.hidden = true;
     document.body.classList.remove('is-playing');
     launcherBeatNow();
