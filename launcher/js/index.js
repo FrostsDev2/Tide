@@ -486,6 +486,7 @@ function playLink(game) {
 // same saves and profile; if the copy fails it opens our own file. Links, copies and ?play= stay the normal
 // client path. 1.21.11 is not here: its page is 3 KB and its 44 MB assets.epw does not cache on githack.
 const FAST_CLIENTS = [
+    'clients/eaglercraft-26.4/wasm/20261222-58b33dc4d0/index.html',
     'clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html',
     'clients/eaglercraft-26.2/wasm/20261201-2d435160a7/index.html',
     'clients/26.3-jm/wasm/20261221-jm/index.html',
