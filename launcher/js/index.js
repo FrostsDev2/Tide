@@ -952,25 +952,10 @@ function setDropdownOpen(open) {
 }
 
 let currentGame = null;
-// Warm the browser cache with the selected client, so Play starts faster (the big client files are immutable per version).
-const prefetchedGames = new Set();
-function prefetchGame(game) {
-    if (!game || !gameLink) return;
-    if (navigator.connection && navigator.connection.saveData) return;   // respect Data Saver
-    const link = gameLink(game);
-    if (!link || prefetchedGames.has(link)) return;
-    prefetchedGames.add(link);
-    const tag = document.createElement('link');
-    tag.rel = 'prefetch';
-    tag.as = 'document';
-    tag.href = link;
-    document.head.appendChild(tag);
-}
 // A pick is remembered; what the page falls back to isn't, so a client that only clients.json knows survives a reload
 function selectGame(game, picked) {
     const musicWas = currentGame && currentGame.version;
     currentGame = game;
-    prefetchGame(game);
     if (typeof musicChanged === 'function' && musicWas !== game.version) musicChanged();
     document.getElementById('gametitle').textContent = game.title;
     document.getElementById('gameversion').textContent = versionLine(game);
@@ -1012,8 +997,6 @@ function renderGames() {
             setDropdownOpen(false);
             dropdownSelector.focus();
         });
-        option.addEventListener('pointerenter', () => prefetchGame(game));
-        option.addEventListener('focus', () => prefetchGame(game));
         dropdown.appendChild(option);
     });
 }
@@ -1306,7 +1289,6 @@ function installationRow(game, line, onPlay) {
     play.setAttribute('aria-label', (gameLink(game) ? say('play.for', 'Play {name}') : say('play.soonFor', 'Coming soon: {name}')).replace('{name}', game.title));
     play.addEventListener('click', onPlay);
     play.addEventListener('auxclick', (event) => { if (event.button === 1) onPlay(event); });   // middle click: a new tab
-    play.addEventListener('pointerenter', () => prefetchGame(game));
     item.classList.toggle('comingSoon', !gameLink(game));
     text.append(title, version);
     // Touch: only clients someone has played on a phone say "Touch controls" (clients.json features.touch); the
@@ -5679,8 +5661,6 @@ renderHudControls();
 document.getElementById('playbutton').addEventListener('click', (event) => {
     if (currentGame) playClicked(event, currentGame);
 });
-document.getElementById('playbutton').addEventListener('pointerenter', () => { if (currentGame) prefetchGame(currentGame); });
-document.getElementById('playbutton').addEventListener('focus', () => { if (currentGame) prefetchGame(currentGame); });
 document.getElementById('playbutton').addEventListener('auxclick', (event) => {   // middle click: a new tab
     if (currentGame && event.button === 1) playClicked(event, currentGame);
 });
