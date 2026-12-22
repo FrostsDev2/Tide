@@ -480,6 +480,23 @@ function playLink(game) {
     return hash ? link + '?xl=1' + hash : link;
 }
 
+// Fast start for the big 26.3 client (2026-12-22): a 77 MB page takes about twice as long from our own host
+// as from rawcdn.githack.com (Cloudflare's network, same file from this repo). fast-263.html loads that copy
+// and writes it into the normal client address, so the game stays on this domain with the same saves and
+// profile; if the copy fails it opens our own file. Links, copies and ?play= stay the normal client path.
+const FAST_CLIENTS = {
+    [PLAY_BASE + 'clients/eaglercraft-26.3/wasm/20261121-9973b3e2d8/index.html']: 'fast-263.html'
+};
+function fastClientLink(link) {
+    if (!link || !/^https?:$/.test(location.protocol)) return link;      // file://: the local file is already fast
+    for (const normal of Object.keys(FAST_CLIENTS)) {
+        if (link === normal || link.startsWith(normal + '?') || link.startsWith(normal + '#')) {
+            return FAST_CLIENTS[normal] + link.slice(normal.length);
+        }
+    }
+    return link;
+}
+
 // "1.8.8 · Modded", "1.8.8 · WASM", "1.12.2 · Coming soon"
 const CATEGORY_LABELS = { modded: 'Modded', 'feature-port': 'Feature port' };
 // A version as players read it: catalog versions like "pe-0.7.2" (Pocket Edition) say so in words
@@ -4435,8 +4452,9 @@ async function playClicked(event, game) {
     }
     if (!settings.inLauncher) {
         beatLaunch('tab');
-        if (asked && !inEmbed()) window.open(link, '_blank', 'noopener');
-        else location.assign(link);
+        const gamePage = fastClientLink(link);
+        if (asked && !inEmbed()) window.open(gamePage, '_blank', 'noopener');
+        else location.assign(gamePage);
         return;
     }
     if (newTab) openInNewTab(link, game);
@@ -4690,7 +4708,7 @@ function openGame(link, game, fromAddress, joining) {
     frame.dataset.link = link;
     const bootNote = document.getElementById('gameBootNote');
     if (bootNote) bootNote.hidden = false;   // first boot takes a while: say so until the game has loaded
-    frame.src = link;
+    frame.src = fastClientLink(link);
     frame.addEventListener('load', () => {
         if (bootNote) bootNote.hidden = true;
         frame.focus();
