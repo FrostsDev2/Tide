@@ -142,6 +142,8 @@ const dropdownSelector = document.getElementById('dropdownSelector');
 const toast = document.getElementById('toast');
 // Before every version had its own entry the three there were had fixed names: carry those over
 const DEFAULT_LAUNCHER = '1.12';
+// The version a section selects until the player picks another one
+const DEFAULT_GAME = { '26': 'eaglercraft-26.3' };
 const OLD_LAUNCHERS = { assisted: '1.12', modded: '1.8', base: '1.5', '26.3': '26', '26.2': '26' };
 Object.entries(OLD_LAUNCHERS).forEach(([old, line]) => {
     const saved = storage.getItem('selected-' + old);
@@ -2030,7 +2032,8 @@ function refreshGames() {
     const saved = storage.getItem('selected-' + activeLauncher);
     const item = sidebarItem(activeLauncher);
     const game = games.find((g) => g.id === saved || g.link === saved) ||
-        (item && games.find((g) => g.id === item.default_client)) || games[0];
+        (item && games.find((g) => g.id === item.default_client)) ||
+        games.find((g) => g.id === DEFAULT_GAME[activeLauncher]) || games[0];
     if (game) selectGame(game);
     // Home (favourites, popular clients) opened before the clients list arrived is drawn again now that it knows them
     if (activePage === 'home' && typeof renderHome === 'function') renderHome();
