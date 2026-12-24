@@ -4494,17 +4494,23 @@ let oldWorldsHere = false;       // playHostSettings found game databases on thi
 // bare game page: ?play=<client path>#xl=... The path must be one of ours under PLAY_BASE.
 function openInNewTab(link, game) {
     beatLaunch('tab');
+    let href;
     if (PLAY_ORIGIN) {
         // Phase 2: the game's own page on the play host; "nt" tells its menu to go to the launcher's address, not back
         writePrivCookie();
-        window.open(game && game.id ? playTopLink(game, { nt: 1 }) : topLinkFrom(link), '_blank', 'noopener');
-        return;
+        href = game && game.id ? playTopLink(game, { nt: 1 }) : topLinkFrom(link);
+    } else {
+        const url = new URL(document.baseURI);
+        url.search = '?play=' + encodeURIComponent(link.slice(PLAY_BASE.length).split(/[?#]/)[0])
+            + (game ? '&title=' + encodeURIComponent(game.title) : '');
+        url.hash = link.includes('#') ? link.slice(link.indexOf('#')) : '';
+        href = url.href;
     }
-    const url = new URL(document.baseURI);
-    url.search = '?play=' + encodeURIComponent(link.slice(PLAY_BASE.length).split(/[?#]/)[0])
-        + (game ? '&title=' + encodeURIComponent(game.title) : '');
-    url.hash = link.includes('#') ? link.slice(link.indexOf('#')) : '';
-    window.open(url.href, '_blank', 'noopener');
+    // Open an empty tab first, then put the launcher in it (avoids popup blockers and a blank page is never left behind)
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) return;
+    try { tab.opener = null; } catch (error) { /* already cleared */ }
+    tab.location.replace(href);
 }
 
 // ?client=<id> opens the launcher on that client, selected and ready to play (it never starts by itself: a game starts
