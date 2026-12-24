@@ -4506,11 +4506,14 @@ function openInNewTab(link, game) {
         url.hash = link.includes('#') ? link.slice(link.indexOf('#')) : '';
         href = url.href;
     }
-    // Open an empty tab first, then put the launcher in it (avoids popup blockers and a blank page is never left behind)
+    // The tab stays at about:blank: the launcher runs in a frame that fills it
     const tab = window.open('about:blank', '_blank');
     if (!tab) return;
     try { tab.opener = null; } catch (error) { /* already cleared */ }
-    tab.location.replace(href);
+    const src = href.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    tab.document.open();
+    tab.document.write('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe title="Game" src="' + src + '" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe></body></html>');
+    tab.document.close();
 }
 
 // ?client=<id> opens the launcher on that client, selected and ready to play (it never starts by itself: a game starts
